@@ -23,20 +23,41 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 92px; min-height: 100vh; }
 
+    /* HEADER */
     header {
       background: var(--maroon);
       color: #fff;
-      padding: 12px 16px;
+      padding: 12px 20px;
       position: sticky;
       top: 0;
       z-index: 50;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.18);
     }
     header h1 { font-size: 18px; font-weight: 700; line-height: 1.2; }
     header p { font-size: 12px; color: var(--maroon-soft); opacity: 0.9; margin-top: 2px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .desktop-nav { display: none; gap: 6px; }
+    .desktop-nav button {
+      background: transparent;
+      color: var(--maroon-soft);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .desktop-nav button.active {
+      background: #fff;
+      color: var(--maroon);
+      border-color: #fff;
+      font-weight: 800;
+    }
     .sync-btn {
       background: var(--maroon-light);
       color: #fff;
@@ -48,12 +69,20 @@
       cursor: pointer;
     }
 
-    main { max-width: 760px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
+    /* RESPONSIVE SWITCH: DESKTOP vs MOBILE */
+    @media (min-width: 768px) {
+      body { padding-bottom: 32px; }
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none !important; }
+      main { max-width: 960px; }
+    }
+
+    main { max-width: 760px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     }
     .hidden { display: none !important; }
@@ -82,7 +111,7 @@
       cursor: pointer;
     }
     .btn-maroon { background: var(--maroon); color: #fff; }
-    .btn-maroon:active { background: var(--maroon-dark); }
+    .btn-maroon:hover { background: var(--maroon-dark); }
     .btn-red { background: var(--red); color: #fff; width: auto; padding: 10px 16px; }
     .btn-outline {
       background: #fff;
@@ -95,40 +124,23 @@
       cursor: pointer;
     }
 
-    /* SECURITY KEYPAD */
-    .pin-dots {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin: 14px 0;
-    }
-    .pin-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid var(--maroon);
-      background: transparent;
-      transition: background 0.15s;
-    }
+    /* SECURITY KEYPAD + KEYBOARD INPUT */
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 14px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--maroon); background: transparent; }
     .pin-dot.filled { background: var(--maroon); }
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
     .key-btn {
       background: var(--maroon-soft);
       color: var(--maroon-dark);
       border: 1px solid var(--maroon-border);
       border-radius: 12px;
-      padding: 16px 0;
+      padding: 14px 0;
       font-size: 20px;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
     }
-    .key-btn:active { background: var(--maroon); color: #fff; }
+    .key-btn:active, .key-btn:hover { background: #efd7de; }
     .key-btn.action { background: #e2e8f0; color: var(--text); border-color: #cbd5e1; font-size: 14px; }
 
     .role-banner {
@@ -180,14 +192,16 @@
     .diagram-viewport {
       overflow: hidden;
       touch-action: none;
+      cursor: grab;
       position: relative;
       background: #f8fafc;
       background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
       background-size: 20px 20px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      height: 400px;
+      height: 420px;
     }
+    .diagram-viewport:active { cursor: grabbing; }
     .diagram-canvas { transform-origin: 0 0; padding: 20px; display: inline-block; min-width: 100%; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -202,7 +216,7 @@
     .pool-box h4 { color: var(--maroon); font-size: 14px; margin-bottom: 8px; }
     .match-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 9px; margin-bottom: 6px; font-size: 12px; }
     .bracket-wrap { display: flex; gap: 28px; align-items: center; }
-    .bracket-match { background: #fff; border: 1px solid var(--border); border-radius: 8px; width: 170px; margin-bottom: 12px; overflow: hidden; font-size: 12px; }
+    .bracket-match { background: #fff; border: 1px solid var(--border); border-radius: 8px; width: 180px; margin-bottom: 12px; overflow: hidden; font-size: 12px; }
     .bracket-row { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
     .bracket-row:last-child { border-bottom: none; }
 
@@ -245,7 +259,14 @@
       <h1>Papatoetoe Intermediate</h1>
       <p id="statusText">School Sports Hub • Ready</p>
     </div>
-    <button type="button" id="syncBtn" class="sync-btn">↻ Sync</button>
+    <div class="header-actions">
+      <div class="desktop-nav">
+        <button type="button" id="deskDisplay" class="active">🏆 Display</button>
+        <button type="button" id="deskReferee">📝 Referee</button>
+        <button type="button" id="deskAdmin">⚙️ Admin</button>
+      </div>
+      <button type="button" id="syncBtn" class="sync-btn">↻ Sync</button>
+    </div>
   </header>
 
   <main>
@@ -255,10 +276,10 @@
       <button type="button" id="logoutBtn">Lock / Exit</button>
     </div>
 
-    <!-- PIN LOGIN VIEW WITH TOUCH KEYPAD -->
+    <!-- PIN LOGIN VIEW (KEYBOARD + TOUCH KEYPAD) -->
     <section id="pinView" class="card hidden" style="max-width: 340px; margin: 16px auto; width: 100%; text-align: center;">
       <h2 id="pinTitle" style="color: var(--maroon-dark); font-size: 18px; margin-bottom: 4px;">Enter Access Code</h2>
-      <p style="font-size: 12px; color: var(--muted);">Tap your 4-digit PIN code</p>
+      <p style="font-size: 12px; color: var(--muted);">Type on your keyboard or tap the keypad</p>
 
       <div class="pin-dots" id="pinDots">
         <div class="pin-dot"></div>
@@ -400,6 +421,7 @@ Team D"></textarea>
 
   </main>
 
+  <!-- MOBILE BOTTOM NAV -->
   <nav class="bottom-nav">
     <button type="button" id="tabDisplay" class="active">
       <span class="icon">🏆</span>
@@ -431,10 +453,13 @@ Team D"></textarea>
     let isDragging = false, startX = 0, startY = 0;
 
     document.addEventListener("DOMContentLoaded", () => {
-      // Wire up all buttons safely so nothing can block clicks
-      document.getElementById("tabDisplay").addEventListener("click", () => switchTab("display"));
-      document.getElementById("tabReferee").addEventListener("click", () => switchTab("referee"));
-      document.getElementById("tabAdmin").addEventListener("click", () => switchTab("admin"));
+      // Desktop & Mobile nav buttons
+      ["Display", "Referee", "Admin"].forEach(name => {
+        const key = name.toLowerCase();
+        document.getElementById("tab" + name).addEventListener("click", () => switchTab(key));
+        document.getElementById("desk" + name).addEventListener("click", () => switchTab(key));
+      });
+
       document.getElementById("syncBtn").addEventListener("click", loadCompetitions);
       document.getElementById("logoutBtn").addEventListener("click", logout);
       document.getElementById("unlockBtn").addEventListener("click", submitPin);
@@ -453,6 +478,15 @@ Team D"></textarea>
 
       document.querySelectorAll(".key-btn").forEach(btn => {
         btn.addEventListener("click", () => handleKey(btn.getAttribute("data-key")));
+      });
+
+      // Physical keyboard support when PIN view is open
+      document.addEventListener("keydown", e => {
+        if (document.getElementById("pinView").classList.contains("hidden")) return;
+        if (e.key >= "0" && e.key <= "9") handleKey(e.key);
+        else if (e.key === "Backspace") handleKey("back");
+        else if (e.key === "Escape") handleKey("clear");
+        else if (e.key === "Enter") submitPin();
       });
 
       initPanZoom();
@@ -520,9 +554,11 @@ Team D"></textarea>
     }
 
     function updateNavStyles(active) {
-      document.getElementById("tabDisplay").classList.toggle("active", active === "display");
-      document.getElementById("tabReferee").classList.toggle("active", active === "referee");
-      document.getElementById("tabAdmin").classList.toggle("active", active === "admin");
+      ["Display", "Referee", "Admin"].forEach(name => {
+        const isActive = active === name.toLowerCase();
+        document.getElementById("tab" + name).classList.toggle("active", isActive);
+        document.getElementById("desk" + name).classList.toggle("active", isActive);
+      });
     }
 
     async function apiCall(payload) {
