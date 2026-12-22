@@ -3,10 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>School Sports Hub</title>
+  <title>Papatoetoe Intermediate — School Sports Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              DEFAULT: '#6A1B2E',
+              dark: '#501221',
+              light: '#8B263E',
+              soft: '#F9EEF1',
+              border: '#D9A7B3'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    /* Smooth pan/zoom viewport for diagrams */
     .diagram-viewport {
       overflow: hidden;
       touch-action: none;
@@ -29,12 +45,12 @@
 <body class="bg-slate-100 text-slate-900 font-sans pb-24">
 
   <!-- TOP HEADER -->
-  <header class="bg-indigo-700 text-white px-4 py-3 shadow-md sticky top-0 z-30 flex items-center justify-between">
+  <header class="bg-maroon text-white px-4 py-3 shadow-md sticky top-0 z-30 flex items-center justify-between">
     <div>
-      <h1 class="text-lg font-bold leading-tight">School Sports Hub</h1>
-      <p id="statusText" class="text-xs text-indigo-200">Live from Google Sheets</p>
+      <h1 class="text-lg font-bold leading-tight">Papatoetoe Intermediate</h1>
+      <p id="statusText" class="text-xs text-maroon-soft opacity-90">School Sports Hub • Syncing...</p>
     </div>
-    <button onclick="loadCompetitions()" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold px-3 py-1.5 rounded-lg border border-indigo-400">
+    <button type="button" onclick="loadCompetitions()" class="bg-maroon-light hover:bg-maroon-dark text-xs font-semibold px-3 py-1.5 rounded-lg border border-maroon-border/50 transition">
       ↻ Sync
     </button>
   </header>
@@ -43,19 +59,19 @@
   <main class="max-w-3xl mx-auto p-3 space-y-4">
 
     <!-- ROLE HEADER BADGE (Referee / Admin) -->
-    <div id="roleBanner" class="hidden bg-amber-100 border border-amber-300 text-amber-900 px-3 py-2 rounded-lg text-sm flex justify-between items-center">
+    <div id="roleBanner" class="hidden bg-maroon-soft border border-maroon-border text-maroon-dark px-3 py-2 rounded-lg text-sm flex justify-between items-center">
       <span id="roleBannerText" class="font-semibold"></span>
-      <button onclick="logout()" class="text-xs underline font-semibold">Lock / Exit</button>
+      <button type="button" onclick="logout()" class="text-xs underline font-semibold hover:text-maroon">Lock / Exit</button>
     </div>
 
     <!-- PIN LOGIN VIEW -->
     <section id="pinView" class="hidden bg-white p-6 rounded-xl shadow-sm border border-slate-200 max-w-sm mx-auto mt-6">
-      <h2 id="pinTitle" class="text-lg font-bold mb-1">Enter Access Code</h2>
+      <h2 id="pinTitle" class="text-lg font-bold text-maroon-dark mb-1">Enter Access Code</h2>
       <p class="text-xs text-slate-500 mb-4">Protected area for officials.</p>
       <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN code"
-        class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-center text-lg tracking-widest mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-center text-lg tracking-widest mb-3 focus:outline-none focus:ring-2 focus:ring-maroon" />
       <p id="pinError" class="text-xs text-red-600 mb-3 hidden">Incorrect code. Please try again.</p>
-      <button onclick="submitPin()" class="w-full bg-indigo-700 text-white font-semibold py-2.5 rounded-lg hover:bg-indigo-600">
+      <button type="button" onclick="submitPin()" class="w-full bg-maroon text-white font-semibold py-2.5 rounded-lg hover:bg-maroon-dark transition">
         Unlock
       </button>
     </section>
@@ -63,16 +79,16 @@
     <!-- ADMIN CREATE / DELETE PANEL -->
     <section id="adminPanel" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="text-base font-bold mb-3">Create New Competition</h2>
+        <h2 class="text-base font-bold text-maroon-dark mb-3">Create New Competition</h2>
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Competition Name (Sheet Tab Name)</label>
-            <input id="newCompName" type="text" placeholder="e.g., Year 9 Netball" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="newCompName" type="text" placeholder="e.g., Year 8 Netball" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Format</label>
-              <select id="newCompType" onchange="onTypeChange()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+              <select id="newCompType" onchange="onTypeChange()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-maroon">
                 <option value="Pool play">Pool play (8+ teams)</option>
                 <option value="Single elimination">Single elimination</option>
                 <option value="Swiss system">No elimination (Swiss)</option>
@@ -81,12 +97,12 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Initial Rounds</label>
-              <input id="newCompRounds" type="number" min="1" max="15" value="4" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              <input id="newCompRounds" type="number" min="1" max="15" value="4" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
             </div>
           </div>
           <div id="poolOptionWrap">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Pool Play Finals Style</label>
-            <select id="newCompOption" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+            <select id="newCompOption" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-maroon">
               <option value="Finals only">Just Finals (Top teams advance)</option>
               <option value="Tiered finals">Tiered Finals (Cup / Plate / Bowl)</option>
             </select>
@@ -96,20 +112,20 @@
             <textarea id="newCompTeams" rows="4" placeholder="Team A
 Team B
 Team C
-Team D" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+Team D" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-maroon"></textarea>
             <p id="poolWarn" class="text-xs text-slate-500 mt-1">Pool play requires at least 8 teams.</p>
           </div>
-          <button onclick="createCompetition()" class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-lg hover:bg-emerald-500">
+          <button type="button" onclick="createCompetition()" class="w-full bg-maroon text-white font-semibold py-2.5 rounded-lg hover:bg-maroon-dark transition">
             + Create Competition & Google Sheet
           </button>
         </div>
       </div>
 
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <h2 class="text-base font-bold mb-2">Delete Old Competition</h2>
+        <h2 class="text-base font-bold text-maroon-dark mb-2">Delete Old Competition</h2>
         <div class="flex gap-2">
           <select id="deleteCompSelect" class="flex-1 border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"></select>
-          <button onclick="deleteCompetition()" class="bg-red-600 text-white font-semibold px-4 py-2 rounded-lg text-sm hover:bg-red-500">
+          <button type="button" onclick="deleteCompetition()" class="bg-red-700 text-white font-semibold px-4 py-2 rounded-lg text-sm hover:bg-red-800 transition">
             Delete
           </button>
         </div>
@@ -117,8 +133,8 @@ Team D" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></te
     </section>
 
     <!-- SCORE ENTRY PANEL (Visible to Referee & Admin) -->
-    <section id="scorePanel" class="hidden bg-white p-4 rounded-xl shadow-sm border border-indigo-200">
-      <h2 class="text-base font-bold text-indigo-800 mb-3">Record Points</h2>
+    <section id="scorePanel" class="hidden bg-white p-4 rounded-xl shadow-sm border border-maroon-border">
+      <h2 class="text-base font-bold text-maroon mb-3">Record Points</h2>
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Competition</label>
@@ -137,9 +153,9 @@ Team D" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></te
         <div class="flex gap-2 items-end">
           <div class="flex-1">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Points</label>
-            <input id="scorePointsInput" type="number" step="1" placeholder="e.g., 3" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input id="scorePointsInput" type="number" step="1" placeholder="e.g., 3" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-maroon" />
           </div>
-          <button onclick="confirmScore()" class="bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg text-sm hover:bg-indigo-600">
+          <button type="button" onclick="confirmScore()" class="bg-maroon text-white font-semibold px-5 py-2 rounded-lg text-sm hover:bg-maroon-dark transition">
             Confirm
           </button>
         </div>
@@ -150,487 +166,4 @@ Team D" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></te
     <!-- COMPETITION SELECTOR & VIEW TOGGLE (Visible to Display, Referee, Admin) -->
     <section id="viewerSection" class="space-y-3">
       <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <label class="text-xs font-bold text-slate-500 uppercase">Active Event</label>
-          <span id="compTypeBadge" class="text-xs font-semibold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full"></span>
-        </div>
-        <select id="viewCompSelect" onchange="renderCurrentView()" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 font-semibold text-sm bg-white"></select>
-
-        <!-- View Mode Tabs -->
-        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg">
-          <button onclick="setViewMode('crosstable')" id="btnCross" class="text-xs font-semibold py-2 rounded-md bg-white shadow-sm text-indigo-700">Cross-Table</button>
-          <button onclick="setViewMode('pooldraw')" id="btnPool" class="text-xs font-semibold py-2 rounded-md text-slate-600">Pool Draw</button>
-          <button onclick="setViewMode('bracket')" id="btnBracket" class="text-xs font-semibold py-2 rounded-md text-slate-600">Bracket</button>
-        </div>
-      </div>
-
-      <!-- Zoom & Pan Controls -->
-      <div class="flex items-center justify-between px-1">
-        <p class="text-xs text-slate-500">Drag to pan • Use buttons to zoom</p>
-        <div class="flex gap-1">
-          <button onclick="zoomDiagram(0.8)" class="bg-white border border-slate-300 px-3 py-1 rounded-lg text-sm font-bold shadow-sm">−</button>
-          <button onclick="resetZoom()" class="bg-white border border-slate-300 px-3 py-1 rounded-lg text-xs font-semibold shadow-sm">Reset</button>
-          <button onclick="zoomDiagram(1.25)" class="bg-white border border-slate-300 px-3 py-1 rounded-lg text-sm font-bold shadow-sm">+</button>
-        </div>
-      </div>
-
-      <!-- Zoomable Diagram Container -->
-      <div id="diagramViewport" class="diagram-viewport shadow-inner">
-        <div id="diagramCanvas" class="diagram-canvas"></div>
-      </div>
-
-      <!-- Standings Summary Card -->
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <h3 class="text-sm font-bold mb-2">Standings / Total Points</h3>
-        <div id="standingsTable" class="overflow-x-auto"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- BOTTOM NAVIGATION BAR (Mobile-first) -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-40 shadow-lg">
-    <button onclick="switchTab('display')" id="tabDisplay" class="flex flex-col items-center text-indigo-700 font-bold text-xs">
-      <span class="text-lg leading-none mb-0.5">🏆</span>Display
-    </button>
-    <button onclick="switchTab('referee')" id="tabReferee" class="flex flex-col items-center text-slate-500 font-semibold text-xs">
-      <span class="text-lg leading-none mb-0.5"> Whistle</span>Referee
-    </button>
-    <button onclick="switchTab('admin')" id="tabAdmin" class="flex flex-col items-center text-slate-500 font-semibold text-xs">
-      <span class="text-lg leading-none mb-0.5">⚙️</span>Admin
-    </button>
-  </nav>
-
-  <script>
-    // ========================================================
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
-    const API_URL = "https://script.google.com/macros/s/AKfycbwPeUJjJqIyuKMBiLuNfZX__P_mNFyd-NOa126k8er_1H1RVk7IZFlMIa1-lNeM1Gun/exec";
-    // ========================================================
-
-    let competitions = [];
-    let currentTab = "display"; // display | referee | admin
-    let viewMode = "crosstable"; // crosstable | pooldraw | bracket
-    let authRole = null; // null | referee | admin
-    let authPin = "";
-    let pendingTab = null;
-
-    // Pan & Zoom state
-    let scale = 1, panX = 0, panY = 0;
-    let isDragging = false, startX = 0, startY = 0;
-
-    // --- INIT ---
-    document.addEventListener("DOMContentLoaded", () => {
-      initPanZoom();
-      loadCompetitions();
-      // Fix emoji in referee tab button cleanly
-      document.getElementById("tabReferee").innerHTML = `<span class="text-lg leading-none mb-0.5">📝</span>Referee`;
-    });
-
-    async function apiCall(payload) {
-      if (API_URL.includes("YOUR_GOOGLE_APPS_SCRIPT_URL_HERE")) {
-        alert("Please paste your Google Apps Script Web App URL into API_URL inside index.html.");
-        return { ok: false, error: "API URL not set" };
-      }
-      const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify(payload),
-        headers: { "Content-Type": "text/plain;charset=utf-8" }
-      });
-      return res.json();
-    }
-
-    async function loadCompetitions() {
-      const status = document.getElementById("statusText");
-      status.textContent = "Syncing with Google Sheets...";
-      try {
-        const res = await fetch(API_URL + "?action=getAll");
-        const data = await res.json();
-        if (data.ok) {
-          competitions = data.competitions || [];
-          status.textContent = `Updated • ${competitions.length} active event(s)`;
-          populateDropdowns();
-          renderCurrentView();
-        } else {
-          status.textContent = "Error: " + (data.error || "Failed to load");
-        }
-      } catch (err) {
-        status.textContent = "Offline / Check API URL";
-      }
-    }
-
-    function populateDropdowns() {
-      const selects = ["viewCompSelect", "scoreCompSelect", "deleteCompSelect"];
-      selects.forEach(id => {
-        const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = competitions.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join("");
-        if (prev && competitions.some(c => c.name === prev)) el.value = prev;
-      });
-      populateScoreTeams();
-    }
-
-    function populateScoreTeams() {
-      const compName = document.getElementById("scoreCompSelect").value;
-      const comp = competitions.find(c => c.name === compName);
-      const teamSel = document.getElementById("scoreTeamSelect");
-      const roundSel = document.getElementById("scoreRoundSelect");
-      if (!comp) return;
-
-      teamSel.innerHTML = comp.teams.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join("");
-      const roundCount = Math.max(comp.rounds.length, 1);
-      roundSel.innerHTML = Array.from({ length: roundCount + 1 }, (_, i) => {
-        const label = comp.rounds[i] || `Round ${i + 1} (new)`;
-        return `<option value="${i}">${escapeHtml(label)}</option>`;
-      }).join("");
-    }
-
-    // --- NAVIGATION & AUTH ---
-    function switchTab(tab) {
-      if ((tab === "referee" && !authRole) || (tab === "admin" && authRole !== "admin")) {
-        pendingTab = tab;
-        document.getElementById("pinTitle").textContent = tab === "admin" ? "Enter Admin Code" : "Enter Referee Code";
-        document.getElementById("pinInput").value = "";
-        document.getElementById("pinError").classList.add("hidden");
-        document.getElementById("pinView").classList.remove("hidden");
-        document.getElementById("adminPanel").classList.add("hidden");
-        document.getElementById("scorePanel").classList.add("hidden");
-        document.getElementById("viewerSection").classList.add("hidden");
-        updateNavStyles(tab);
-        return;
-      }
-      currentTab = tab;
-      document.getElementById("pinView").classList.add("hidden");
-      document.getElementById("viewerSection").classList.remove("hidden");
-      document.getElementById("adminPanel").classList.toggle("hidden", tab !== "admin");
-      document.getElementById("scorePanel").classList.toggle("hidden", tab === "display");
-      updateNavStyles(tab);
-    }
-
-    async function submitPin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      const res = await apiCall({ action: "verifyPin", role: pendingTab, pin });
-      if (res.ok && res.valid) {
-        authRole = pendingTab;
-        authPin = pin;
-        document.getElementById("roleBanner").classList.remove("hidden");
-        document.getElementById("roleBannerText").textContent =
-          authRole === "admin" ? "Admin Mode Active" : "Referee Mode Active";
-        switchTab(pendingTab);
-      } else {
-        document.getElementById("pinError").classList.remove("hidden");
-      }
-    }
-
-    function logout() {
-      authRole = null;
-      authPin = "";
-      document.getElementById("roleBanner").classList.add("hidden");
-      switchTab("display");
-    }
-
-    function updateNavStyles(active) {
-      ["display", "referee", "admin"].forEach(t => {
-        const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
-        btn.className = t === active
-          ? "flex flex-col items-center text-indigo-700 font-bold text-xs"
-          : "flex flex-col items-center text-slate-500 font-semibold text-xs";
-      });
-    }
-
-    // --- ADMIN ACTIONS ---
-    function onTypeChange() {
-      const type = document.getElementById("newCompType").value;
-      const isPool = type === "Pool play";
-      document.getElementById("poolOptionWrap").classList.toggle("hidden", !isPool);
-      document.getElementById("poolWarn").classList.toggle("hidden", !isPool);
-    }
-
-    async function createCompetition() {
-      const name = document.getElementById("newCompName").value.trim();
-      const type = document.getElementById("newCompType").value;
-      const option = type === "Pool play" ? document.getElementById("newCompOption").value : "";
-      const rounds = Number(document.getElementById("newCompRounds").value || 4);
-      const teams = document.getElementById("newCompTeams").value.split("\n").map(t => t.trim()).filter(Boolean);
-
-      if (!name) return alert("Please enter a competition name.");
-      if (type === "Pool play" && teams.length < 8) {
-        return alert("Pool play requires at least 8 teams.");
-      }
-
-      const res = await apiCall({ action: "createComp", pin: authPin, name, type, option, rounds, teams });
-      if (res.ok) {
-        alert(`Created "${name}" in Google Sheets!`);
-        document.getElementById("newCompName").value = "";
-        document.getElementById("newCompTeams").value = "";
-        await loadCompetitions();
-        document.getElementById("viewCompSelect").value = name;
-        renderCurrentView();
-      } else {
-        alert("Error: " + res.error);
-      }
-    }
-
-    async function deleteCompetition() {
-      const name = document.getElementById("deleteCompSelect").value;
-      if (!name || !confirm(`Delete sheet "${name}" permanently from Google Sheets?`)) return;
-      const res = await apiCall({ action: "deleteComp", pin: authPin, name });
-      if (res.ok) {
-        alert(`Deleted "${name}".`);
-        await loadCompetitions();
-      } else {
-        alert("Error: " + res.error);
-      }
-    }
-
-    // --- REFEREE SCORE ENTRY ---
-    async function confirmScore() {
-      const compName = document.getElementById("scoreCompSelect").value;
-      const teamName = document.getElementById("scoreTeamSelect").value;
-      const roundIndex = Number(document.getElementById("scoreRoundSelect").value);
-      const points = document.getElementById("scorePointsInput").value;
-      const fb = document.getElementById("scoreFeedback");
-
-      if (points === "") return;
-      fb.textContent = "Saving to Google Sheets...";
-      fb.className = "text-xs font-semibold text-indigo-600";
-
-      const res = await apiCall({ action: "updateScore", pin: authPin, compName, teamName, roundIndex, points });
-      if (res.ok) {
-        fb.textContent = `Saved ${points} pts for ${teamName}!`;
-        fb.className = "text-xs font-semibold text-emerald-600";
-        document.getElementById("scorePointsInput").value = "";
-        await loadCompetitions();
-      } else {
-        fb.textContent = "Error: " + res.error;
-        fb.className = "text-xs font-semibold text-red-600";
-      }
-    }
-
-    // --- RENDER DIAGRAMS ---
-    function setViewMode(mode) {
-      viewMode = mode;
-      ["crosstable", "pooldraw", "bracket"].forEach(m => {
-        const id = m === "crosstable" ? "btnCross" : m === "pooldraw" ? "btnPool" : "btnBracket";
-        document.getElementById(id).className = m === mode
-          ? "text-xs font-semibold py-2 rounded-md bg-white shadow-sm text-indigo-700"
-          : "text-xs font-semibold py-2 rounded-md text-slate-600";
-      });
-      resetZoom();
-      renderCurrentView();
-    }
-
-    function renderCurrentView() {
-      const compName = document.getElementById("viewCompSelect").value;
-      const comp = competitions.find(c => c.name === compName);
-      const canvas = document.getElementById("diagramCanvas");
-      const badge = document.getElementById("compTypeBadge");
-
-      if (!comp) {
-        canvas.innerHTML = `<p class="text-sm text-slate-500">No active competitions found. Create one in Admin or add a sheet in Google Sheets.</p>`;
-        badge.textContent = "";
-        return;
-      }
-
-      badge.textContent = comp.option ? `${comp.type} • ${comp.option}` : comp.type;
-
-      if (viewMode === "crosstable") {
-        canvas.innerHTML = buildCrossTableHTML(comp);
-      } else if (viewMode === "pooldraw") {
-        canvas.innerHTML = buildPoolDrawHTML(comp);
-      } else {
-        canvas.innerHTML = buildBracketHTML(comp);
-      }
-
-      // Render standings table
-      const sorted = [...comp.teams].sort((a, b) => b.total - a.total);
-      document.getElementById("standingsTable").innerHTML = `
-        <table class="w-full text-sm text-left">
-          <thead class="border-b text-xs text-slate-500 uppercase">
-            <tr>
-              <th class="py-1.5 pr-2">#</th>
-              <th class="py-1.5">Team</th>
-              ${comp.rounds.map(r => `<th class="py-1.5 px-1 text-center">${escapeHtml(r)}</th>`).join("")}
-              <th class="py-1.5 pl-2 text-right">Total</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            ${sorted.map((t, i) => `
-              <tr>
-                <td class="py-2 pr-2 font-bold text-slate-400">${i + 1}</td>
-                <td class="py-2 font-semibold">${escapeHtml(t.name)}</td>
-                ${comp.rounds.map((_, ri) => `<td class="py-2 px-1 text-center text-slate-600">${t.scores[ri] ?? "-"}</td>`).join("")}
-                <td class="py-2 pl-2 text-right font-bold text-indigo-700">${t.total}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
-
-    function buildCrossTableHTML(comp) {
-      const teams = comp.teams;
-      if (!teams.length) return `<p class="text-sm text-slate-500">No participants in this sheet yet.</p>`;
-      return `
-        <table class="border-collapse bg-white shadow-sm rounded-lg overflow-hidden text-xs">
-          <thead>
-            <tr class="bg-indigo-700 text-white">
-              <th class="p-2 border border-indigo-600 text-left">Team</th>
-              ${teams.map(t => `<th class="p-2 border border-indigo-600 whitespace-nowrap">${escapeHtml(t.name)}</th>`).join("")}
-              <th class="p-2 border border-indigo-600">Pts</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${teams.map((rowT, r) => `
-              <tr>
-                <td class="p-2 border border-slate-200 font-bold bg-slate-50 whitespace-nowrap">${escapeHtml(rowT.name)}</td>
-                ${teams.map((colT, c) => r === c
-                  ? `<td class="p-2 border border-slate-200 bg-slate-300 text-center text-slate-400">—</td>`
-                  : `<td class="p-2 border border-slate-200 text-center text-slate-500">vs</td>`
-                ).join("")}
-                <td class="p-2 border border-slate-200 text-center font-bold text-indigo-700">${rowT.total}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
-
-    function buildPoolDrawHTML(comp) {
-      const teams = comp.teams;
-      if (!teams.length) return `<p class="text-sm text-slate-500">No participants yet.</p>`;
-
-      if (comp.type.toLowerCase().includes("ladder")) {
-        const ranked = [...teams].sort((a, b) => b.total - a.total);
-        return `
-          <div class="space-y-2 w-72">
-            <h4 class="font-bold text-sm text-indigo-800 mb-2">Current Ladder Ranking</h4>
-            ${ranked.map((t, i) => `
-              <div class="bg-white border border-slate-300 rounded-lg p-3 flex justify-between items-center shadow-sm">
-                <span><strong class="text-indigo-700 mr-2">#${i + 1}</strong> ${escapeHtml(t.name)}</span>
-                <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded">${t.total} pts</span>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      }
-
-      // Split into pools of ~4 if Pool play, otherwise show as 1 schedule
-      const poolSize = comp.type.toLowerCase().includes("pool") && teams.length >= 8 ? Math.ceil(teams.length / Math.ceil(teams.length / 4)) : teams.length;
-      const pools = [];
-      for (let i = 0; i < teams.length; i += poolSize) {
-        pools.push(teams.slice(i, i + poolSize));
-      }
-
-      return `
-        <div class="flex gap-4">
-          ${pools.map((pool, pi) => {
-            const matches = [];
-            for (let a = 0; a < pool.length; a++) {
-              for (let b = a + 1; b < pool.length; b++) {
-                matches.push(`${escapeHtml(pool[a].name)} <span class="text-slate-400">vs</span> ${escapeHtml(pool[b].name)}`);
-              }
-            }
-            return `
-              <div class="bg-white border border-slate-300 rounded-xl p-3 w-64 shrink-0 shadow-sm">
-                <h4 class="font-bold text-indigo-700 text-sm mb-2">${pools.length > 1 ? `Pool ${String.fromCharCode(65 + pi)}` : "Matchups"}</h4>
-                <div class="space-y-1.5 text-xs">
-                  ${matches.map(m => `<div class="p-2 bg-slate-50 rounded border border-slate-200">${m}</div>`).join("")}
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
-    }
-
-    function buildBracketHTML(comp) {
-      const sorted = [...comp.teams].sort((a, b) => b.total - a.total);
-      if (sorted.length < 2) return `<p class="text-sm text-slate-500">Add at least 2 teams to generate a bracket.</p>`;
-
-      const renderMatch = (t1, t2) => `
-        <div class="bg-white border border-slate-300 rounded-lg w-44 shadow-sm overflow-hidden text-xs">
-          <div class="px-2.5 py-1.5 border-b border-slate-200 flex justify-between">
-            <span class="truncate font-semibold">${escapeHtml(t1 ? t1.name : "TBD")}</span>
-            <span class="font-bold text-indigo-700">${t1 ? t1.total : ""}</span>
-          </div>
-          <div class="px-2.5 py-1.5 flex justify-between">
-            <span class="truncate font-semibold">${escapeHtml(t2 ? t2.name : "TBD")}</span>
-            <span class="font-bold text-indigo-700">${t2 ? t2.total : ""}</span>
-          </div>
-        </div>
-      `;
-
-      const round1Matches = [];
-      for (let i = 0; i < sorted.length; i += 2) {
-        round1Matches.push(renderMatch(sorted[i], sorted[i + 1]));
-      }
-
-      const mainBracket = `
-        <div class="flex gap-8 items-center">
-          <div class="space-y-4">
-            <div class="text-xs font-bold uppercase text-slate-500 text-center">Round 1 / QF</div>
-            ${round1Matches.join("")}
-          </div>
-          <div class="space-y-12">
-            <div class="text-xs font-bold uppercase text-slate-500 text-center">Finals</div>
-            ${renderMatch(sorted[0], sorted[1])}
-          </div>
-        </div>
-      `;
-
-      if (comp.option === "Tiered finals" && sorted.length >= 8) {
-        return `
-          <div class="space-y-6">
-            <div>
-              <h4 class="font-bold text-xs uppercase text-amber-700 mb-2">Tier 1 — Cup Finals</h4>
-              ${mainBracket}
-            </div>
-            <div>
-              <h4 class="font-bold text-xs uppercase text-slate-600 mb-2">Tier 2 — Plate / Bowl Finals</h4>
-              ${renderMatch(sorted[4], sorted[5])}
-            </div>
-          </div>
-        `;
-      }
-      return mainBracket;
-    }
-
-    // --- PAN & ZOOM ---
-    function initPanZoom() {
-      const vp = document.getElementById("diagramViewport");
-      vp.addEventListener("pointerdown", e => {
-        isDragging = true;
-        startX = e.clientX - panX;
-        startY = e.clientY - panY;
-        vp.setPointerCapture(e.pointerId);
-      });
-      vp.addEventListener("pointermove", e => {
-        if (!isDragging) return;
-        panX = e.clientX - startX;
-        panY = e.clientY - startY;
-        applyTransform();
-      });
-      vp.addEventListener("pointerup", () => isDragging = false);
-      vp.addEventListener("pointercancel", () => isDragging = false);
-    }
-
-    function zoomDiagram(factor) {
-      scale = Math.min(Math.max(0.4, scale * factor), 3);
-      applyTransform();
-    }
-
-    function resetZoom() {
-      scale = 1; panX = 0; panY = 0;
-      applyTransform();
-    }
-
-    function applyTransform() {
-      document.getElementById("diagramCanvas").style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
-    }
-  </script>
-</body>
-</html>
+        <div class="
