@@ -203,7 +203,7 @@
     .bracket-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--maroon); margin-bottom: 8px; letter-spacing: 0.4px; }
     .bracket-wrap { display: flex; gap: 28px; align-items: center; }
     .bracket-col { display: flex; flex-direction: column; gap: 12px; }
-    .bracket-match { background: #fff; border: 1px solid var(--border); border-radius: 8px; width: 200px; overflow: hidden; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .bracket-match { background: #fff; border: 1px solid var(--border); border-radius: 8px; width: 210px; overflow: hidden; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     .bracket-match-label { background: var(--maroon-soft); color: var(--maroon-dark); font-size: 10px; font-weight: 800; padding: 3px 8px; border-bottom: 1px solid var(--maroon-border); text-transform: uppercase; }
     .bracket-row { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
     .bracket-row:last-child { border-bottom: none; }
@@ -264,7 +264,7 @@
       <button type="button" id="logoutBtn">Lock / Exit</button>
     </div>
 
-    <!-- PIN LOGIN VIEW -->
+    <!-- PIN LOGIN VIEW (Handled entirely in frontend) -->
     <section id="pinView" class="card hidden" style="max-width: 340px; margin: 16px auto; width: 100%; text-align: center;">
       <h2 id="pinTitle" style="color: var(--maroon-dark); font-size: 18px; margin-bottom: 4px;">Enter Access Code</h2>
       <p style="font-size: 12px; color: var(--muted);">Type on your keyboard or tap the keypad</p>
@@ -410,14 +410,17 @@ Team D"></textarea>
   </nav>
 
   <script>
+    // ========================================================
+    // GOOGLE SHEET DATA STORE URL
     const API_URL = "https://script.google.com/macros/s/AKfycbwPeUJjJqIyuKMBiLuNfZX__P_mNFyd-NOa126k8er_1H1RVk7IZFlMIa1-lNeM1Gun/exec";
+    // FRONTEND ACCESS CODES
     const REFEREE_CODE = "1212";
     const ADMIN_CODE = "8989";
+    // ========================================================
 
     let competitions = [];
     let viewMode = "crosstable";
     let authRole = null;
-    let authPin = "";
     let pendingTab = null;
     let enteredPin = "";
 
@@ -463,6 +466,22 @@ Team D"></textarea>
       loadCompetitions();
     });
 
+    // --- FRONTEND TOTAL CALCULATION ---
+    function computeTotals(comps) {
+      return comps.map(comp => ({
+        name: comp.name,
+        type: comp.type,
+        option: comp.option || "",
+        rounds: comp.rounds || [],
+        teams: (comp.teams || []).map(t => {
+          const scores = Array.isArray(t.scores) ? t.scores : [];
+          const total = scores.reduce((sum, v) => sum + (v === null || v === "" || isNaN(Number(v)) ? 0 : Number(v)), 0);
+          return { name: t.name, scores: scores, total: total };
+        })
+      }));
+    }
+
+    // --- NAVIGATION & FRONTEND PIN AUTH ---
     function handleKey(key) {
       document.getElementById("pinError").classList.add("hidden");
       if (key === "clear") enteredPin = "";
@@ -503,7 +522,6 @@ Team D"></textarea>
                     (pendingTab === "referee" && (enteredPin === REFEREE_CODE || enteredPin === ADMIN_CODE));
       if (valid) {
         authRole = pendingTab;
-        authPin = enteredPin;
         enteredPin = "";
         updatePinDots();
         document.getElementById("roleBanner").classList.remove("hidden");
@@ -518,7 +536,6 @@ Team D"></textarea>
 
     function logout() {
       authRole = null;
-      authPin = "";
       document.getElementById("roleBanner").classList.add("hidden");
       switchTab("display");
     }
@@ -531,6 +548,7 @@ Team D"></textarea>
       });
     }
 
+    // --- GOOGLE SHEET DATA API CALLS ---
     async function apiCall(payload) {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -547,7 +565,7 @@ Team D"></textarea>
         const res = await fetch(API_URL + "?action=getAll");
         const data = await res.json();
         if (data.ok && Array.isArray(data.competitions)) {
-          competitions = data.competitions;
+          competitions = computeTotals(data.competitions);
           status.textContent = `Live from Google Sheets • ${competitions.length} event(s)`;
           populateDropdowns();
           renderCurrentView();
@@ -558,7 +576,7 @@ Team D"></textarea>
           renderCurrentView();
         }
       } catch (err) {
-        status.textContent = "Connection Error • Check Google Sheet Web App URL";
+        status.textContent = "Connection Error • Check Google Sheet deployment";
       }
     }
 
@@ -602,7 +620,7 @@ Team D"></textarea>
       if (type === "Pool play" && teamNames.length < 8) return alert("Pool play requires at least 8 teams.");
 
       try {
-        const res = await apiCall({ action: "createComp", pin: authPin, name, type, option, rounds: roundsNum, teams: teamNames });
+        const res = await apiCall({ action: "createComp", name, type, option, rounds: roundsNum, teams: teamNames });
         if (res.ok) {
           alert(`Created "${name}" in Google Sheets!`);
           document.getElementById("newCompName").value = "";
@@ -614,7 +632,7 @@ Team D"></textarea>
           alert("Error creating sheet: " + res.error);
         }
       } catch (e) {
-        alert("Could not connect to Google Sheets. Check your Web App deployment.");
+        alert("Could not connect to Google Sheets.");
       }
     }
 
@@ -622,7 +640,7 @@ Team D"></textarea>
       const name = document.getElementById("deleteCompSelect").value;
       if (!name || !confirm(`Delete sheet "${name}" permanently from Google Sheets?`)) return;
       try {
-        const res = await apiCall({ action: "deleteComp", pin: authPin, name });
+        const res = await apiCall({ action: "deleteComp", name });
         if (res.ok) {
           alert(`Deleted "${name}" from Google Sheets.`);
           await loadCompetitions();
@@ -648,9 +666,9 @@ Team D"></textarea>
       fb.classList.remove("hidden");
 
       try {
-        const res = await apiCall({ action: "updateScore", pin: authPin, compName, teamName, roundIndex, points });
+        const res = await apiCall({ action: "updateScore", compName, teamName, roundIndex, points });
         if (res.ok) {
-          fb.textContent = `Saved ${points} pts for ${teamName} to Google Sheets!`;
+          fb.textContent = `Saved ${points} pts for ${teamName}!`;
           fb.style.color = "var(--green)";
           document.getElementById("scorePointsInput").value = "";
           await loadCompetitions();
@@ -664,6 +682,7 @@ Team D"></textarea>
       }
     }
 
+    // --- DIAGRAMS & STANDINGS ---
     function setViewMode(mode) {
       viewMode = mode;
       document.getElementById("btnCross").classList.toggle("active", mode === "crosstable");
@@ -678,7 +697,7 @@ Team D"></textarea>
       const canvas = document.getElementById("diagramCanvas");
       const badge = document.getElementById("compTypeBadge");
       if (!comp) {
-        canvas.innerHTML = `<p style="font-size:13px; color:var(--muted);">No competitions loaded from Google Sheets yet. Create one in Admin or check your sheet.</p>`;
+        canvas.innerHTML = `<p style="font-size:13px; color:var(--muted);">No competitions loaded from Google Sheets yet.</p>`;
         badge.textContent = "";
         document.getElementById("standingsTable").innerHTML = "";
         return;
@@ -744,6 +763,7 @@ Team D"></textarea>
       }).join("")}</div>`;
     }
 
+    // Pairs highest points vs highest points (#1 vs #2, #3 vs #4, etc.)
     function buildBracketHTML(comp) {
       const sorted = [...comp.teams].sort((a, b) => b.total - a.total);
       if (sorted.length < 2) return `<p style="font-size:13px; color:var(--muted);">Add at least 2 teams to generate matchups.</p>`;
