@@ -2,1460 +2,968 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Papatoetoe Intermediate School Sports Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papatoetoe Intermediate — Competition Tracker</title>
   <style>
-    /* =====================================================================
-       PAPATOETOE INTERMEDIATE THEME (PURE CSS - NO EXTERNAL CDN REQUIRED)
-       ===================================================================== */
     :root {
-      --maroon: #6A1B2E;
-      --maroon-dark: #501221;
-      --maroon-light: #8B263E;
-      --maroon-soft: #F9EEF1;
-      --maroon-border: #D9A7B3;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --green: #15803d;
-      --red: #b91c1c;
+      --maroon: #5c1222;
+      --maroon-dark: #3d0914;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --grey-bg: #f3f4f6;
+      --grey-card: #ffffff;
+      --grey-border: #d1d5db;
+      --grey-text: #4b5563;
+      --ink: #111827;
+      --danger: #991b1b;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 92px;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--grey-bg);
+      color: var(--ink);
     }
 
-    .hidden { display: none !important; }
-
-    /* HEADER */
     header {
-      background: var(--maroon);
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
       color: #fff;
-      padding: 12px 18px;
+      border-bottom: 4px solid var(--gold);
+      padding: 0.9rem 1.25rem;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      justify-content: space-between;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 0.75rem;
     }
 
     .crest {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      background: var(--maroon-dark);
-      border: 2px solid var(--maroon-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--gold);
+      color: var(--maroon-dark);
       font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.5px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff;
       flex-shrink: 0;
     }
 
-    header h1 {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.2;
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.02em; }
+    .brand small { color: var(--gold-light); display: block; font-size: 0.78rem; }
+
+    nav { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    button, select, input {
+      font: inherit;
     }
 
-    header p {
-      font-size: 12px;
-      color: var(--maroon-soft);
-      opacity: 0.92;
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* DESKTOP TOP NAVIGATION (>= 768px) */
-    .desktop-nav {
-      display: none;
-      gap: 6px;
-    }
-
-    .desktop-nav button {
-      background: transparent;
-      color: var(--maroon-soft);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .desktop-nav button:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .desktop-nav button.active {
-      background: #fff;
-      color: var(--maroon);
-      border-color: #fff;
-      font-weight: 800;
-    }
-
-    .sync-btn {
-      background: var(--maroon-light);
+    .nav-btn {
+      background: rgba(255,255,255,0.12);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(212,175,55,0.5);
+      padding: 0.5rem 0.9rem;
       border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
       cursor: pointer;
-    }
-
-    .sync-btn:hover {
-      background: var(--maroon-dark);
-    }
-
-    /* MOBILE BOTTOM NAVIGATION (< 768px) */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 9999;
-      background: #fff;
-      border-top: 2px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
-    }
-
-    .bottom-nav button {
-      background: none;
-      border: none;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 12px;
       font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px 0;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background: var(--gold);
+      color: var(--maroon-dark);
+      border-color: var(--gold);
     }
 
-    .bottom-nav button .icon {
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    .bottom-nav button.active {
-      color: var(--maroon);
-      font-weight: 800;
-    }
-
-    /* MAIN CONTAINER */
     main {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    @media (min-width: 768px) {
-      body { padding-bottom: 36px; }
-      .desktop-nav { display: flex; }
-      .bottom-nav { display: none !important; }
-      main { max-width: 980px; }
+      max-width: 1280px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 3rem;
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    }
-
-    .card-maroon {
-      border-color: var(--maroon-border);
+      background: var(--grey-card);
+      border: 1px solid var(--grey-border);
+      border-top: 4px solid var(--maroon);
+      border-radius: 12px;
+      padding: 1.1rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
 
     .card-header {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--maroon-dark);
-    }
-
-    /* TOAST BANNER (Replaces alert()) */
-    .toast {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10000;
-      width: 92%;
-      max-width: 440px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-    }
-
-    .toast.info { background: var(--maroon-dark); }
-    .toast.success { background: var(--green); }
-    .toast.error { background: var(--red); }
-
-    .toast button {
-      background: none;
-      border: none;
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    /* ROLE BANNER */
-    .role-banner {
-      background: var(--maroon-soft);
-      border: 1px solid var(--maroon-border);
-      color: var(--maroon-dark);
-      padding: 10px 14px;
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .role-banner .dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--maroon);
-      margin-right: 8px;
-    }
-
-    .role-banner button {
-      background: #fff;
-      border: 1px solid var(--maroon-border);
-      color: var(--maroon-dark);
-      border-radius: 8px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .role-banner button:hover {
-      background: var(--maroon);
-      color: #fff;
-    }
-
-    /* FORMS */
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #475569;
-      margin-bottom: 5px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--maroon);
-      border-color: var(--maroon);
-    }
-
-    .field { margin-bottom: 11px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .flex-row { display: flex; gap: 8px; align-items: flex-end; }
-    .flex-1 { flex: 1; }
-
-    /* BUTTONS */
-    .btn {
-      width: 100%;
-      padding: 11px 16px;
-      border: none;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .btn-maroon { background: var(--maroon); color: #fff; }
-    .btn-maroon:hover { background: var(--maroon-dark); }
-    .btn-red { background: var(--red); color: #fff; width: auto; padding: 10px 18px; }
-    .btn-red:hover { background: #991b1b; }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-outline:hover { background: var(--maroon-soft); border-color: var(--maroon-border); }
-
-    /* DELETE CONFIRM BOX */
-    .confirm-box {
-      margin-top: 10px;
-      padding: 12px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #991b1b;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
     }
 
-    /* SECURITY KEYPAD */
-    .pin-card {
-      max-width: 340px;
-      margin: 18px auto;
-      width: 100%;
-      text-align: center;
-    }
+    h2, h3 { margin: 0; color: var(--maroon); }
 
-    .pin-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--maroon-soft);
-      border: 1px solid var(--maroon-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      margin: 0 auto 10px;
-    }
-
-    .pin-dots {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin: 16px 0 10px;
-    }
-
-    .pin-dot {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid var(--maroon);
-      background: transparent;
-      transition: background 0.12s;
-    }
-
-    .pin-dot.filled {
-      background: var(--maroon);
-    }
-
-    .pin-hint {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .pin-error {
-      color: var(--red);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .key-btn {
-      background: var(--maroon-soft);
-      color: var(--maroon-dark);
-      border: 1px solid var(--maroon-border);
-      border-radius: 12px;
-      padding: 15px 0;
-      font-size: 20px;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .key-btn:hover { background: #efd7de; }
-    .key-btn:active { background: var(--maroon); color: #fff; }
-    .key-btn.action {
-      background: #e2e8f0;
-      color: var(--text);
-      border-color: var(--border);
-      font-size: 14px;
-    }
-
-    /* BADGE & VIEW TABS */
     .badge {
       display: inline-block;
-      background: var(--maroon-soft);
-      color: var(--maroon-dark);
-      border: 1px solid var(--maroon-border);
-      padding: 3px 10px;
+      background: var(--grey-bg);
+      color: var(--maroon);
+      border: 1px solid var(--gold);
+      padding: 0.2rem 0.55rem;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 0.78rem;
       font-weight: 700;
     }
 
-    .view-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 10px;
-      margin-top: 12px;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--grey-text); margin-bottom: 0.25rem; }
+    input, select {
+      width: 100%;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--grey-border);
+      border-radius: 8px;
+      background: #fff;
     }
 
-    .view-tabs button {
+    .btn {
+      background: var(--maroon);
+      color: #fff;
       border: none;
-      background: transparent;
-      padding: 9px 6px;
-      border-radius: 7px;
-      font-size: 12px;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
       font-weight: 700;
-      color: #475569;
       cursor: pointer;
     }
-
-    .view-tabs button.active {
+    .btn:hover { background: var(--maroon-dark); }
+    .btn-gold { background: var(--gold); color: var(--maroon-dark); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
       background: #fff;
       color: var(--maroon);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--maroon);
     }
 
-    /* DIAGRAM PAN/ZOOM VIEWPORT */
-    .zoom-bar {
+    .view-tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; margin: 0.75rem 0; }
+    .tab-btn {
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--grey-border);
+      background: var(--grey-bg);
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--grey-border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.55rem 0.65rem; border: 1px solid var(--grey-border); text-align: center; }
+    th { background: var(--maroon); color: #fff; position: sticky; top: 0; }
+    td.team-cell { text-align: left; font-weight: 700; background: #fafafa; white-space: nowrap; }
+
+    /* Zoomable Bracket Viewport */
+    .bracket-toolbar {
       display: flex;
-      justify-content: space-between;
+      gap: 0.5rem;
       align-items: center;
-      margin-bottom: 6px;
-      font-size: 12px;
-      color: var(--muted);
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
     }
-
-    .zoom-controls {
-      display: flex;
-      gap: 6px;
-    }
-
-    .diagram-viewport {
-      overflow: hidden;
-      touch-action: none;
-      cursor: grab;
+    .bracket-viewport {
       position: relative;
-      background-color: #f8fafc;
-      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 20px 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      height: 410px;
-    }
-
-    .diagram-viewport:active { cursor: grabbing; }
-
-    .diagram-canvas {
-      transform-origin: 0 0;
-      padding: 20px;
-      display: inline-block;
-      min-width: 100%;
-    }
-
-    /* TABLES */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.3px; }
-    tr.leader { background: rgba(249, 238, 241, 0.65); }
-
-    .cross-table { background: #fff; font-size: 12px; width: auto; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .cross-table th { background: var(--maroon); color: #fff; border: 1px solid var(--maroon-light); white-space: nowrap; text-transform: none; font-size: 12px; }
-    .cross-table td { border: 1px solid #e2e8f0; text-align: center; }
-    .cross-table td.team-col { background: var(--maroon-soft); color: var(--maroon-dark); font-weight: 700; text-align: left; white-space: nowrap; }
-    .cross-table td.diag { background: #e2e8f0; color: #94a3b8; }
-    .cross-table td.pts-col { font-weight: 800; color: var(--maroon); background: var(--maroon-soft); }
-
-    /* POOL DRAW & LADDER */
-    .pools-wrap { display: flex; gap: 14px; }
-    .pool-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
-      width: 245px;
-      flex-shrink: 0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    }
-    .pool-box h4 {
-      color: var(--maroon);
-      font-size: 14px;
-      margin-bottom: 9px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--maroon-soft);
-    }
-    .match-item {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 7px 10px;
-      margin-bottom: 6px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    /* BRACKET */
-    .bracket-section-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--maroon);
-      margin-bottom: 8px;
-      letter-spacing: 0.4px;
-    }
-    .bracket-wrap { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
-    .bracket-col { display: flex; flex-direction: column; gap: 12px; }
-    .bracket-match {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      width: 220px;
+      height: 440px;
       overflow: hidden;
-      font-size: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      background: repeating-linear-gradient(
+        0deg, #f9fafb, #f9fafb 23px, #eceff3 24px
+      );
+      cursor: grab;
+      touch-action: none;
     }
-    .bracket-match-label {
-      background: var(--maroon-soft);
-      color: var(--maroon-dark);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-bottom: 1px solid var(--maroon-border);
-      text-transform: uppercase;
+    .bracket-viewport.dragging { cursor: grabbing; }
+    .bracket-canvas {
+      transform-origin: 0 0;
+      display: inline-flex;
+      gap: 2.2rem;
+      padding: 1.5rem;
+      min-width: max-content;
     }
-    .bracket-row {
+    .round-col {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 10px;
-      border-bottom: 1px solid #e2e8f0;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 1rem;
+      min-width: 215px;
     }
-    .bracket-row:last-child { border-bottom: none; }
-    .bracket-score { font-weight: 800; color: var(--maroon); margin-left: 8px; }
+    .round-title {
+      text-align: center;
+      font-weight: 800;
+      color: var(--maroon);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 0.25rem;
+      margin-bottom: 0.4rem;
+    }
+    .match-box {
+      background: #fff;
+      border: 1.5px solid var(--grey-border);
+      border-left: 5px solid var(--maroon);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.85rem;
+    }
+    .match-row { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.15rem 0; }
+    .match-row.winner { font-weight: 800; color: var(--maroon); }
+    .match-row.eliminated { opacity: 0.45; text-decoration: line-through; }
 
-    .section-stack { display: flex; flex-direction: column; gap: 14px; }
+    .pool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+    .pool-card { border: 1px solid var(--grey-border); border-top: 3px solid var(--gold); border-radius: 8px; padding: 0.75rem; background: #fcfcfd; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 1.25rem; max-width: 380px; width: 100%;
+      border-top: 5px solid var(--gold);
+    }
+
+    .status-bar { font-size: 0.82rem; color: var(--grey-text); margin-bottom: 0.75rem; }
+    .alert { padding: 0.65rem 0.85rem; border-radius: 8px; background: var(--gold-light); color: var(--maroon-dark); font-weight: 600; margin-bottom: 0.8rem; }
   </style>
 </head>
 <body>
-
-  <!-- TOP HEADER -->
   <header>
-    <div class="brand">
-      <div class="crest">PI</div>
-      <div>
-        <h1>Papatoetoe Intermediate</h1>
-        <p id="statusText">Live interactive </p>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="crest">PI</div>
+        <div>
+          <h1>Papatoetoe Intermediate</h1>
+          <small>Maroon & Gold Competition Hub</small>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <div class="desktop-nav">
-        <button type="button" id="deskDisplay" class="active">🏆 Display</button>
-        <button type="button" id="deskReferee">📝 Referee</button>
-        <button type="button" id="deskAdmin">⚙️ Admin</button>
-      </div>
-      <button type="button" id="syncBtn" class="sync-btn">↻ Sync</button>
+      <nav>
+        <button class="nav-btn active" data-mode="display" onclick="switchMode('display')">Display</button>
+        <button class="nav-btn" data-mode="referee" onclick="requestRole('referee')">Referee</button>
+        <button class="nav-btn" data-mode="admin" onclick="requestRole('admin')">Admin</button>
+      </nav>
     </div>
   </header>
 
-  <!-- TOAST NOTIFICATION (Replaces alert()) -->
-  <div id="toast" class="toast hidden">
-    <span id="toastText"></span>
-    <button type="button" id="toastClose">✕</button>
-  </div>
-
-  <!-- MAIN CONTENT -->
   <main>
+    <div class="status-bar" id="syncStatus">Storage: Local cache (connect Google Apps Script URL in Admin to sync with Google Sheets)</div>
 
-    <!-- ROLE BANNER -->
-    <div id="roleBanner" class="role-banner hidden">
-      <div>
-        <span class="dot"></span>
-        <span id="roleBannerText"></span>
+    <!-- DISPLAY PAGE -->
+    <section id="page-display">
+      <div class="card">
+        <div class="card-header">
+          <h2>Active Competitions</h2>
+          <select id="activeCompSelect" style="max-width:340px" onchange="selectCompetition(this.value)"></select>
+        </div>
+        <div id="compSummary"></div>
+        <div class="view-tabs">
+          <button class="tab-btn active" data-view="crosstable" onclick="setView('crosstable')">Cross Table</button>
+          <button class="tab-btn" data-view="pooldraw" onclick="setView('pooldraw')">Pool Draw</button>
+          <button class="tab-btn" data-view="bracket" onclick="setView('bracket')">Zoomable Bracket</button>
+        </div>
+        <div id="viewContainer"></div>
       </div>
-      <button type="button" id="logoutBtn">Lock / Exit</button>
-    </div>
-
-    <!-- PIN LOGIN VIEW (ON-SCREEN KEYPAD + PHYSICAL KEYBOARD) -->
-    <section id="pinView" class="card pin-card hidden">
-      <div class="pin-icon">🔒</div>
-      <h2 id="pinTitle" class="card-title" style="margin-bottom: 4px;">Enter Access Code</h2>
-      <p id="pinSubtitle" class="pin-hint">Type on your keyboard or tap the keypad below.</p>
-
-      <div class="pin-dots" id="pinDots">
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-        <div class="pin-dot"></div>
-      </div>
-
-      <p id="pinError" class="pin-error hidden">Incorrect code. Please try again.</p>
-
-      <div class="keypad">
-        <button type="button" class="key-btn" data-key="1">1</button>
-        <button type="button" class="key-btn" data-key="2">2</button>
-        <button type="button" class="key-btn" data-key="3">3</button>
-        <button type="button" class="key-btn" data-key="4">4</button>
-        <button type="button" class="key-btn" data-key="5">5</button>
-        <button type="button" class="key-btn" data-key="6">6</button>
-        <button type="button" class="key-btn" data-key="7">7</button>
-        <button type="button" class="key-btn" data-key="8">8</button>
-        <button type="button" class="key-btn" data-key="9">9</button>
-        <button type="button" class="key-btn action" data-key="clear">Clear</button>
-        <button type="button" class="key-btn" data-key="0">0</button>
-        <button type="button" class="key-btn action" data-key="back">⌫</button>
-      </div>
-      <button type="button" id="unlockBtn" class="btn btn-maroon">Unlock</button>
     </section>
 
-    <!-- ADMIN PANEL (CREATE & DELETE) -->
-    <section id="adminPanel" class="section-stack hidden">
-      <div class="card card-maroon">
+    <!-- REFEREE / SCORING PANEL (shared by Referee & Admin) -->
+    <section id="page-scoring" style="display:none">
+      <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Create New Competition</h2>
-          <span class="badge">Admin</span>
+          <h2 id="scoringHeading">Referee Points Entry</h2>
+          <span class="badge" id="roleBadge">REF</span>
         </div>
-        <div class="field">
-          <label for="newCompName">Competition Name (Sheet Tab Name)</label>
-          <input id="newCompName" type="text" placeholder="e.g., Year 8 Basketball" />
-        </div>
-        <div class="row-2 field">
+        <div class="grid-3">
           <div>
-            <label for="newCompType">Format</label>
-            <select id="newCompType">
-              <option value="Pool play">Pool play (8+ teams)</option>
-              <option value="Single elimination">Single elimination</option>
-              <option value="Swiss system">No elimination (Swiss)</option>
-              <option value="Ladder">Ladder / Pyramid</option>
+            <label for="scoreCompSelect">Competition</label>
+            <select id="scoreCompSelect" onchange="populateTeamDropdown()"></select>
+          </div>
+          <div>
+            <label for="scoreTeamSelect">Select Team</label>
+            <select id="scoreTeamSelect"></select>
+          </div>
+          <div>
+            <label for="scorePointsInput">Points to Add</label>
+            <input type="number" id="scorePointsInput" value="3" step="1" />
+          </div>
+        </div>
+        <div style="margin-top:0.85rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="confirmPoints()">Confirm Points & Recalculate Round</button>
+          <button class="btn btn-outline" onclick="advanceRound(getSelectedScoringCompId())">Advance / Pair Next Round</button>
+        </div>
+        <div id="scoringFeedback" style="margin-top:0.75rem"></div>
+      </div>
+      <div id="scoringMirrorView"></div>
+    </section>
+
+    <!-- ADMIN PAGE -->
+    <section id="page-admin" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <h2>Google Sheets Sync Settings</h2>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="sheetsUrlInput">Apps Script Web App URL</label>
+            <input id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/AKfycbz1NuNXPN63W8jf8tbgUyqRA36NX701ATNtzz2rh6v1i0VQZNBrUIH-egPjZi8ZD7RlTw/exec" />
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:0.5rem;">
+            <button class="btn" onclick="saveSheetsUrl()">Save & Sync Now</button>
+            <button class="btn btn-outline" onclick="pullFromSheets()">Pull Sheet</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Create New Competition</h2>
+          <span class="badge">ADMIN</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="compName">Competition Name</label>
+            <input id="compName" placeholder="e.g. Year 8 Futsal" />
+          </div>
+          <div>
+            <label for="compFormat">Competition System</label>
+            <select id="compFormat" onchange="toggleFormatOptions()">
+              <option value="pool">Pool Play (8+ teams)</option>
+              <option value="single">Single Elimination (any teams)</option>
+              <option value="swiss">No Elimination / Swiss (any teams)</option>
+              <option value="ladder">Ladder / Pyramid (any teams)</option>
             </select>
           </div>
-          <div>
-            <label for="newCompRounds">Initial Rounds</label>
-            <input id="newCompRounds" type="number" min="1" max="15" value="4" />
+          <div id="poolOptions">
+            <label for="poolFinalMode">Pool Finals Mode</label>
+            <select id="poolFinalMode">
+              <option value="finals">Just Finals (Top finishers)</option>
+              <option value="tiered">Tiered Final Games (Gold/Silver/Bronze)</option>
+            </select>
+          </div>
+          <div id="swissOptions" style="display:none">
+            <label for="swissRounds">Swiss Rounds</label>
+            <input type="number" id="swissRounds" value="5" min="1" max="15" />
           </div>
         </div>
-        <div id="poolOptionWrap" class="field">
-          <label for="newCompOption">Pool Play Finals Style</label>
-          <select id="newCompOption">
-            <option value="Finals only">Just Finals (Top teams advance)</option>
-            <option value="Tiered finals">Tiered Finals (Cup / Plate / Bowl)</option>
-          </select>
+        <div style="margin-top:0.85rem">
+          <label for="compTeams">Teams (one per line, or comma-separated)</label>
+          <textarea id="compTeams" rows="5" style="width:100%;border:1px solid var(--grey-border);border-radius:8px;padding:0.6rem" placeholder="Team A
+Team B
+Team C
+Team D
+Team E
+Team F
+Team G
+Team H"></textarea>
         </div>
-        <div class="field">
-          <label for="newCompTeams">Teams / Participants (one per line)</label>
-          <textarea id="newCompTeams" rows="4" placeholder="Room 1&#10;Room 2&#10;Room 3&#10;Room 4"></textarea>
-          <p id="poolWarn" style="font-size: 11px; color: var(--maroon); font-weight: 600; margin-top: 4px;">
-            Pool play requires at least 8 teams.
-          </p>
-        </div>
-        <button type="button" id="createCompBtn" class="btn btn-maroon">+ Create Competition</button>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom: 10px;">Delete Old Competition</h2>
-        <div class="flex-row">
-          <div class="flex-1">
-            <select id="deleteCompSelect"></select>
-          </div>
-          <button type="button" id="deleteCompBtn" class="btn btn-red">Delete</button>
-        </div>
-        <div id="deleteConfirmBox" class="confirm-box hidden">
-          <span id="deleteConfirmText"></span>
-          <div style="display: flex; gap: 6px;">
-            <button type="button" id="cancelDeleteBtn" class="btn-outline">Cancel</button>
-            <button type="button" id="confirmDeleteBtn" class="btn btn-red" style="padding: 6px 12px; font-size: 12px;">Confirm Delete</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCORE ENTRY PANEL (REFEREE & ADMIN) -->
-    <section id="scorePanel" class="card card-maroon hidden">
-      <div class="card-header">
-        <h2 class="card-title">Record Points</h2>
-        <span class="badge">Live Scoring</span>
-      </div>
-      <div class="field">
-        <label for="scoreCompSelect">Competition</label>
-        <select id="scoreCompSelect"></select>
-      </div>
-      <div class="row-2 field">
-        <div>
-          <label for="scoreTeamSelect">Team</label>
-          <select id="scoreTeamSelect"></select>
-        </div>
-        <div>
-          <label for="scoreRoundSelect">Round</label>
-          <select id="scoreRoundSelect"></select>
-        </div>
-      </div>
-      <div class="flex-row">
-        <div class="flex-1">
-          <label for="scorePointsInput">Points</label>
-          <input id="scorePointsInput" type="number" step="1" placeholder="e.g., 3" />
-        </div>
-        <button type="button" id="confirmScoreBtn" class="btn btn-maroon" style="width: auto; padding: 10px 22px;">Confirm</button>
-      </div>
-      <p id="scoreFeedback" class="hidden" style="font-size: 12px; font-weight: 700; margin-top: 8px;"></p>
-    </section>
-
-    <!-- VIEWER SECTION (DISPLAY, REFEREE, ADMIN) -->
-    <section id="viewerSection" class="section-stack">
-      <div class="card">
-        <div class="card-header" style="margin-bottom: 8px;">
-          <span style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;">Active Event</span>
-          <span id="compTypeBadge" class="badge"></span>
-        </div>
-        <select id="viewCompSelect" style="font-weight: 700;"></select>
-        <div class="view-tabs">
-          <button type="button" id="btnCross" class="active">Cross-Table</button>
-          <button type="button" id="btnPool">Pool Draw</button>
-          <button type="button" id="btnBracket">Bracket / Next Step</button>
-        </div>
-      </div>
-
-      <div>
-        <div class="zoom-bar">
-          <span>Drag to pan • Buttons to zoom</span>
-          <div class="zoom-controls">
-            <button type="button" id="zoomOutBtn" class="btn-outline">−</button>
-            <button type="button" id="zoomResetBtn" class="btn-outline">Reset</button>
-            <button type="button" id="zoomInBtn" class="btn-outline">+</button>
-          </div>
-        </div>
-        <div id="diagramViewport" class="diagram-viewport">
-          <div id="diagramCanvas" class="diagram-canvas"></div>
+        <div style="margin-top:0.85rem">
+          <button class="btn" onclick="createCompetition()">Create Competition</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="card-title" style="font-size: 14px; margin-bottom: 8px;">Standings / Total Points</h3>
-        <div id="standingsTable" class="table-wrap"></div>
+        <div class="card-header"><h2>Manage Existing Competitions</h2></div>
+        <div id="adminCompList"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION (< 768px) -->
-  <nav class="bottom-nav">
-    <button type="button" id="tabDisplay" class="active">
-      <span class="icon">🏆</span>
-      <span>Display</span>
-    </button>
-    <button type="button" id="tabReferee">
-      <span class="icon">📝</span>
-      <span>Referee</span>
-    </button>
-    <button type="button" id="tabAdmin">
-      <span class="icon">⚙️</span>
-      <span>Admin</span>
-    </button>
-  </nav>
+  <!-- PIN MODAL -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <h3 id="pinTitle">Enter Access Code</h3>
+      <p style="font-size:0.9rem;color:var(--grey-text)" id="pinDesc"></p>
+      <input type="password" id="pinInput" maxlength="6" placeholder="••••" style="margin-bottom:0.8rem" />
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closePinModal()">Cancel</button>
+        <button class="btn" onclick="submitPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // =========================================================================
-    // GITHUB DEPLOYMENT CONFIGURATION
-    // Paste your deployed Google Apps Script Web App URL here when deploying.
-    // While left as the placeholder, this preview runs purely on local state
-    // without making any external network requests.
-    // =========================================================================
-    const API_URL = "https://script.google.com/macros/s/AKfycbyvJ7n7zwc7c4sluDicD-G5Ad_qCcP6P6NCPzCtbBxsyyEY_MXQbqenEuLm_mRIRJ7o/exec";
+    const PINS = { referee: '1212', admin: '8989' };
+    const STORAGE_KEY = 'pi_comp_hub_v1';
+    const SHEETS_KEY = 'pi_sheets_url_v1';
 
-    // Access PIN codes
-    const REFEREE_CODE = "1212";
-    const ADMIN_CODE = "8989";
+    let state = {
+      role: 'display',
+      activeView: 'crosstable',
+      selectedCompId: null,
+      competitions: []
+    };
 
-    // Preloaded realistic sample competitions for immediate preview
-    const INITIAL_COMPETITIONS = [
-      {
-        name: "Year 8 Netball",
-        type: "Pool play",
-        option: "Tiered finals",
-        rounds: ["Round 1", "Round 2", "Round 3", "Round 4"],
-        teams: [
-          { name: "Kauri", scores: [3, 3, 2, null], total: 8 },
-          { name: "Rimu", scores: [3, 1, 3, null], total: 7 },
-          { name: "Totara", scores: [2, 3, 1, null], total: 6 },
-          { name: "Pohutukawa", scores: [1, 2, 2, null], total: 5 },
-          { name: "Kowhai", scores: [3, 2, 3, null], total: 8 },
-          { name: "Nikau", scores: [2, 3, 2, null], total: 7 },
-          { name: "Matai", scores: [1, 1, 3, null], total: 5 },
-          { name: "Puriri", scores: [1, 0, 1, null], total: 2 }
-        ]
-      },
-      {
-        name: "Year 7 Touch Rugby",
-        type: "Single elimination",
-        option: "",
-        rounds: ["Round 1", "Round 2", "Round 3"],
-        teams: [
-          { name: "Room 11 Flyers", scores: [3, 3, 2], total: 8 },
-          { name: "Room 12 Lightning", scores: [3, 1, 3], total: 7 },
-          { name: "Room 14 Sharks", scores: [2, 3, 1], total: 6 },
-          { name: "Room 15 Panthers", scores: [1, 2, 2], total: 5 },
-          { name: "Room 16 Wolves", scores: [0, 2, 2], total: 4 },
-          { name: "Room 18 Rockets", scores: [1, 1, 1], total: 3 }
-        ]
-      },
-      {
-        name: "Chess Ladder",
-        type: "Ladder",
-        option: "",
-        rounds: ["Round 1", "Round 2", "Round 3"],
-        teams: [
-          { name: "Aroha T.", scores: [5, 4, 5], total: 14 },
-          { name: "Mateo S.", scores: [4, 5, 4], total: 13 },
-          { name: "Priya K.", scores: [4, 3, 5], total: 12 },
-          { name: "Liam W.", scores: [3, 4, 3], total: 10 },
-          { name: "Sione F.", scores: [2, 3, 4], total: 9 }
-        ]
+    let pendingRole = null;
+    let zoom = 1;
+    let pan = { x: 0, y: 0 };
+
+    function uid() {
+      return 'comp_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.competitions));
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { state.competitions = JSON.parse(raw); } catch {}
       }
-    ];
-
-    // App State
-    let competitions = JSON.parse(JSON.stringify(INITIAL_COMPETITIONS));
-    let viewMode = "crosstable";
-    let authRole = null; // null | referee | admin
-    let pendingTab = null;
-    let enteredPin = "";
-
-    // Pan & Zoom State
-    let scale = 1, panX = 0, panY = 0;
-    let isDragging = false, startX = 0, startY = 0;
-    let toastTimer = null;
-
-    function isLiveApiConfigured() {
-      return API_URL && !API_URL.includes("YOUR_GOOGLE_APPS_SCRIPT_URL_HERE") && API_URL.startsWith("http");
+      if (!state.competitions.length) {
+        state.competitions = [seedPoolCompetition()];
+        saveLocal();
+      }
+      if (!state.selectedCompId && state.competitions.length) {
+        state.selectedCompId = state.competitions[0].id;
+      }
     }
 
-    // --- INITIALIZATION ---
-    document.addEventListener("DOMContentLoaded", () => {
-      // Desktop & Mobile navigation buttons
-      ["Display", "Referee", "Admin"].forEach((name) => {
-        const key = name.toLowerCase();
-        document.getElementById("tab" + name).addEventListener("click", () => switchTab(key));
-        document.getElementById("desk" + name).addEventListener("click", () => switchTab(key));
-      });
-
-      document.getElementById("syncBtn").addEventListener("click", syncData);
-      document.getElementById("toastClose").addEventListener("click", hideToast);
-      document.getElementById("logoutBtn").addEventListener("click", logout);
-
-      // PIN keypad buttons
-      document.querySelectorAll(".key-btn").forEach((btn) => {
-        btn.addEventListener("click", () => handleKey(btn.getAttribute("data-key")));
-      });
-      document.getElementById("unlockBtn").addEventListener("click", submitPin);
-
-      // Physical keyboard support for PIN entry
-      document.addEventListener("keydown", (e) => {
-        if (document.getElementById("pinView").classList.contains("hidden")) return;
-        if (e.key >= "0" && e.key <= "9") handleKey(e.key);
-        else if (e.key === "Backspace") handleKey("back");
-        else if (e.key === "Escape") handleKey("clear");
-        else if (e.key === "Enter") submitPin();
-      });
-
-      // Admin panel controls
-      document.getElementById("newCompType").addEventListener("change", onTypeChange);
-      document.getElementById("createCompBtn").addEventListener("click", createCompetition);
-      document.getElementById("deleteCompBtn").addEventListener("click", requestDeleteCompetition);
-      document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
-        document.getElementById("deleteConfirmBox").classList.add("hidden");
-      });
-      document.getElementById("confirmDeleteBtn").addEventListener("click", confirmDeleteCompetition);
-
-      // Score entry controls
-      document.getElementById("scoreCompSelect").addEventListener("change", populateScoreTeams);
-      document.getElementById("confirmScoreBtn").addEventListener("click", confirmScore);
-
-      // Viewer controls
-      document.getElementById("viewCompSelect").addEventListener("change", () => {
-        resetZoom();
-        renderCurrentView();
-      });
-      document.getElementById("btnCross").addEventListener("click", () => setViewMode("crosstable"));
-      document.getElementById("btnPool").addEventListener("click", () => setViewMode("pooldraw"));
-      document.getElementById("btnBracket").addEventListener("click", () => setViewMode("bracket"));
-
-      // Pan/Zoom controls
-      document.getElementById("zoomOutBtn").addEventListener("click", () => zoomDiagram(0.82));
-      document.getElementById("zoomResetBtn").addEventListener("click", resetZoom);
-      document.getElementById("zoomInBtn").addEventListener("click", () => zoomDiagram(1.22));
-
-      initPanZoom();
-      populateDropdowns();
-      onTypeChange();
-      renderCurrentView();
-      updateStatus();
-    });
-
-    // --- TOAST NOTIFICATIONS ---
-    function showToast(msg, type = "info") {
-      const el = document.getElementById("toast");
-      document.getElementById("toastText").textContent = msg;
-      el.className = "toast " + type;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 3000);
+    function getSheetsUrl() {
+      return localStorage.getItem(SHEETS_KEY) || '';
     }
 
-    function hideToast() {
-      document.getElementById("toast").classList.add("hidden");
+    async function saveSheetsUrl() {
+      const url = document.getElementById('sheetsUrlInput').value.trim();
+      localStorage.setItem(SHEETS_KEY, url);
+      await pullFromSheets();
+      for (const comp of state.competitions) {
+        await pushCompetition(comp);
+      }
     }
 
-    function updateStatus() {
-      document.getElementById("statusText").textContent =
-        isLiveApiConfigured()
-          ? `Live Sheet • ${competitions.length} event(s)`
-          : `Live interactive preview (sample data) • ${competitions.length} event(s) • Ready for Google Sheet URL`;
+    async function pullFromSheets() {
+      const url = getSheetsUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.competitions) && data.competitions.length) {
+          state.competitions = data.competitions;
+          saveLocal();
+          document.getElementById('syncStatus').textContent = 'Storage: Synced with Google Sheets';
+          renderAll();
+        }
+      } catch (e) {
+        document.getElementById('syncStatus').textContent = 'Storage: Offline fallback (check Sheets URL)';
+      }
     }
 
-    function syncData() {
-      if (!isLiveApiConfigured()) {
-        populateDropdowns();
-        renderCurrentView();
-        updateStatus();
-        showToast("Synced local preview data.", "success");
+    async function pushCompetition(comp) {
+      const url = getSheetsUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'upsert', competition: comp })
+        });
+        document.getElementById('syncStatus').textContent = 'Storage: Pushed to Google Sheets';
+      } catch {}
+    }
+
+    async function deleteFromSheets(id) {
+      const url = getSheetsUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', id })
+        });
+      } catch {}
+    }
+
+    function seedPoolCompetition() {
+      const teams = ['Rimu','Kauri','Pōhutukawa','Mānuka','Tōtara','Kōwhai','Rata','Kahikatea'];
+      return buildCompetition('Papatoetoe Netball Pool Cup', 'pool', teams, { poolFinalMode: 'tiered' });
+    }
+
+    function buildCompetition(name, format, teamNames, opts = {}) {
+      const teams = teamNames.map((t, i) => ({
+        id: 't_' + i + '_' + Math.random().toString(36).slice(2, 5),
+        name: t.trim(),
+        points: 0,
+        wins: 0,
+        losses: 0,
+        eliminated: false,
+        rank: i + 1
+      }));
+
+      const comp = {
+        id: uid(),
+        name,
+        format,
+        round: 1,
+        poolFinalMode: opts.poolFinalMode || 'finals',
+        swissRounds: opts.swissRounds || 5,
+        teams,
+        pools: [],
+        pairings: [],
+        bracket: []
+      };
+
+      if (format === 'pool') {
+        const poolCount = Math.max(2, Math.floor(teams.length / 4));
+        const pools = Array.from({ length: poolCount }, (_, p) => ({ name: 'Pool ' + String.fromCharCode(65 + p), teamIds: [] }));
+        teams.forEach((t, idx) => pools[idx % poolCount].teamIds.push(t.id));
+        comp.pools = pools;
+        comp.pairings = generatePoolPairings(comp);
+        comp.bracket = buildPoolKnockoutBracket(comp);
+      } else if (format === 'single') {
+        comp.bracket = buildSingleElimBracket(teams);
+        comp.pairings = comp.bracket[0]?.matches || [];
+      } else if (format === 'swiss') {
+        comp.pairings = pairByProximity(teams, false);
+      } else if (format === 'ladder') {
+        comp.pairings = pairLadderChallenges(teams);
+      }
+      return comp;
+    }
+
+    function generatePoolPairings(comp) {
+      const matches = [];
+      comp.pools.forEach(pool => {
+        for (let i = 0; i < pool.teamIds.length; i++) {
+          for (let j = i + 1; j < pool.teamIds.length; j++) {
+            matches.push({ pool: pool.name, a: pool.teamIds[i], b: pool.teamIds[j], done: false });
+          }
+        }
+      });
+      return matches;
+    }
+
+    function buildSingleElimBracket(teams) {
+      const sorted = [...teams].sort((a, b) => b.points - a.points);
+      const rounds = [];
+      let current = [];
+      for (let i = 0; i < sorted.length; i += 2) {
+        const a = sorted[i];
+        const b = sorted[i + 1] || null;
+        current.push({ a: a.id, b: b ? b.id : null, winner: b ? null : a.id });
+      }
+      rounds.push({ title: 'Round 1', matches: current });
+      let r = 2;
+      while (current.length > 1) {
+        const nextCount = Math.ceil(current.length / 2);
+        const title = nextCount === 1 ? 'Final' : nextCount === 2 ? 'Semi-Finals' : `Round ${r}`;
+        current = Array.from({ length: nextCount }, () => ({ a: null, b: null, winner: null }));
+        rounds.push({ title, matches: current });
+        r++;
+      }
+      return rounds;
+    }
+
+    function buildPoolKnockoutBracket(comp) {
+      const top = [...comp.teams].sort((a, b) => b.points - a.points).slice(0, 4);
+      const semis = [
+        { a: top[0]?.id || null, b: top[3]?.id || null, winner: null },
+        { a: top[1]?.id || null, b: top[2]?.id || null, winner: null }
+      ];
+      const rounds = [
+        { title: 'Semi-Finals', matches: semis },
+        { title: 'Final', matches: [{ a: null, b: null, winner: null }] }
+      ];
+      if (comp.poolFinalMode === 'tiered') {
+        const rest = [...comp.teams].sort((a, b) => b.points - a.points).slice(4, 8);
+        if (rest.length >= 2) {
+          rounds.push({
+            title: 'Plate / Tiered Final',
+            matches: [{ a: rest[0]?.id || null, b: rest[1]?.id || null, winner: null }]
+          });
+        }
+      }
+      return rounds;
+    }
+
+    function pairByProximity(teams, excludeEliminated) {
+      const pool = excludeEliminated ? teams.filter(t => !t.eliminated) : [...teams];
+      pool.sort((a, b) => b.points - a.points);
+      const pairs = [];
+      for (let i = 0; i < pool.length; i += 2) {
+        if (pool[i + 1]) {
+          pairs.push({ a: pool[i].id, b: pool[i + 1].id });
+        }
+      }
+      return pairs;
+    }
+
+    function pairLadderChallenges(teams) {
+      const ranked = [...teams].sort((a, b) => a.rank - b.rank);
+      const pairs = [];
+      for (let i = 1; i < ranked.length; i += 2) {
+        pairs.push({ a: ranked[i - 1].id, b: ranked[i].id });
+      }
+      return pairs;
+    }
+
+    function recalculateCompetition(comp) {
+      comp.round += 1;
+      if (comp.format === 'single') {
+        const active = comp.teams.filter(t => !t.eliminated).sort((a, b) => b.points - a.points);
+        if (active.length >= 2) {
+          const loser = active[active.length - 1];
+          loser.eliminated = true;
+          loser.losses += 1;
+        }
+        comp.bracket = buildSingleElimBracket(comp.teams);
+        comp.pairings = pairByProximity(comp.teams, true);
+      } else if (comp.format === 'pool') {
+        comp.bracket = buildPoolKnockoutBracket(comp);
+        comp.pairings = pairByProximity(comp.teams, false);
+      } else if (comp.format === 'swiss') {
+        comp.pairings = pairByProximity(comp.teams, false);
+      } else if (comp.format === 'ladder') {
+        comp.teams.sort((a, b) => b.points - a.points);
+        comp.teams.forEach((t, idx) => { t.rank = idx + 1; });
+        comp.pairings = pairLadderChallenges(comp.teams);
+      }
+    }
+
+    function requestRole(role) {
+      if (state.role === role) {
+        switchMode(role);
         return;
       }
-      // Ready for GitHub deployment once API_URL is replaced
-      showToast("Connect Google Apps Script URL to sync live.", "info");
+      pendingRole = role;
+      document.getElementById('pinTitle').textContent = role === 'admin' ? 'Admin PIN Required' : 'Referee PIN Required';
+      document.getElementById('pinDesc').textContent = 'Enter the 4-digit code to access ' + role.toUpperCase() + ' mode.';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.add('open');
     }
 
-    // --- NAVIGATION & PIN SECURITY ---
-    function switchTab(tab) {
-      const needsPin =
-        (tab === "referee" && !authRole) ||
-        (tab === "admin" && authRole !== "admin");
-
-      if (needsPin) {
-        pendingTab = tab;
-        enteredPin = "";
-        updatePinDots();
-        document.getElementById("pinTitle").textContent =
-          tab === "admin" ? "Enter Admin Code" : "Enter Referee Code";
-        document.getElementById("pinSubtitle").textContent =
-          tab === "admin"
-            ? "Admin PIN unlocks event creation, deletion, and scoring."
-            : "Referee PIN unlocks live point scoring.";
-        document.getElementById("pinError").classList.add("hidden");
-        document.getElementById("pinView").classList.remove("hidden");
-        document.getElementById("adminPanel").classList.add("hidden");
-        document.getElementById("scorePanel").classList.add("hidden");
-        document.getElementById("viewerSection").classList.add("hidden");
-        updateNavStyles(tab);
-        return;
-      }
-
-      document.getElementById("pinView").classList.add("hidden");
-      document.getElementById("viewerSection").classList.remove("hidden");
-      document.getElementById("adminPanel").classList.toggle("hidden", tab !== "admin");
-      document.getElementById("scorePanel").classList.toggle("hidden", tab === "display");
-      updateNavStyles(tab);
-    }
-
-    function handleKey(key) {
-      document.getElementById("pinError").classList.add("hidden");
-      if (key === "clear") enteredPin = "";
-      else if (key === "back") enteredPin = enteredPin.slice(0, -1);
-      else if (enteredPin.length < 4) enteredPin += key;
-      updatePinDots();
-      if (enteredPin.length === 4) submitPin();
-    }
-
-    function updatePinDots() {
-      const dots = document.querySelectorAll("#pinDots .pin-dot");
-      dots.forEach((dot, i) => dot.classList.toggle("filled", i < enteredPin.length));
+    function closePinModal() {
+      pendingRole = null;
+      document.getElementById('pinModal').classList.remove('open');
     }
 
     function submitPin() {
-      const valid =
-        (pendingTab === "admin" && enteredPin === ADMIN_CODE) ||
-        (pendingTab === "referee" && (enteredPin === REFEREE_CODE || enteredPin === ADMIN_CODE));
-
-      if (valid) {
-        authRole = pendingTab;
-        enteredPin = "";
-        updatePinDots();
-        document.getElementById("roleBanner").classList.remove("hidden");
-        document.getElementById("roleBannerText").textContent =
-          authRole === "admin" ? "Admin Mode Active" : "Referee Mode Active";
-        showToast(authRole === "admin" ? "Admin mode unlocked!" : "Referee mode unlocked!", "success");
-        switchTab(pendingTab);
+      const code = document.getElementById('pinInput').value.trim();
+      if (pendingRole && PINS[pendingRole] === code) {
+        state.role = pendingRole;
+        const nextMode = pendingRole;
+        closePinModal();
+        switchMode(nextMode);
       } else {
-        enteredPin = "";
-        updatePinDots();
-        document.getElementById("pinError").classList.remove("hidden");
+        alert('Incorrect PIN.');
       }
     }
 
-    function logout() {
-      authRole = null;
-      document.getElementById("roleBanner").classList.add("hidden");
-      showToast("Locked. Returned to Display view.", "info");
-      switchTab("display");
-    }
+    function switchMode(mode) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('page-display').style.display = mode === 'display' ? 'block' : 'none';
+      document.getElementById('page-scoring').style.display = (mode === 'referee' || mode === 'admin') ? 'block' : 'none';
+      document.getElementById('page-admin').style.display = mode === 'admin' ? 'block' : 'none';
 
-    function updateNavStyles(active) {
-      ["Display", "Referee", "Admin"].forEach((name) => {
-        const isActive = active === name.toLowerCase();
-        document.getElementById("tab" + name).classList.toggle("active", isActive);
-        document.getElementById("desk" + name).classList.toggle("active", isActive);
-      });
-    }
-
-    // --- DROPDOWNS ---
-    function populateDropdowns() {
-      ["viewCompSelect", "scoreCompSelect", "deleteCompSelect"].forEach((id) => {
-        const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = competitions
-          .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`)
-          .join("");
-        if (prev && competitions.some((c) => c.name === prev)) el.value = prev;
-      });
-      populateScoreTeams();
-    }
-
-    function populateScoreTeams() {
-      const compName = document.getElementById("scoreCompSelect").value;
-      const comp = competitions.find((c) => c.name === compName);
-      const teamSel = document.getElementById("scoreTeamSelect");
-      const roundSel = document.getElementById("scoreRoundSelect");
-      if (!comp) {
-        teamSel.innerHTML = "";
-        roundSel.innerHTML = "";
-        return;
+      if (mode === 'referee' || mode === 'admin') {
+        document.getElementById('roleBadge').textContent = mode.toUpperCase();
+        document.getElementById('scoringHeading').textContent = mode === 'admin' ? 'Admin Scoring & Pairings' : 'Referee Points Entry';
+        populateTeamDropdown();
       }
-
-      teamSel.innerHTML = comp.teams
-        .map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`)
-        .join("");
-
-      const roundCount = Math.max(comp.rounds.length, 1);
-      roundSel.innerHTML = Array.from({ length: roundCount + 1 }, (_, i) => {
-        const label = comp.rounds[i] || `Round ${i + 1} (new)`;
-        return `<option value="${i}">${escapeHtml(label)}</option>`;
-      }).join("");
+      renderAll();
     }
 
-    // --- ADMIN ACTIONS ---
-    function onTypeChange() {
-      const isPool = document.getElementById("newCompType").value === "Pool play";
-      document.getElementById("poolOptionWrap").classList.toggle("hidden", !isPool);
-      document.getElementById("poolWarn").classList.toggle("hidden", !isPool);
+    function selectCompetition(id) {
+      state.selectedCompId = id;
+      renderAll();
     }
 
-    function createCompetition() {
-      const name = document.getElementById("newCompName").value.trim();
-      const type = document.getElementById("newCompType").value;
-      const option = type === "Pool play" ? document.getElementById("newCompOption").value : "";
-      const roundsCount = Math.max(1, Math.min(15, Number(document.getElementById("newCompRounds").value || 4)));
-      const teamNames = document.getElementById("newCompTeams").value
-        .split("\n")
-        .map((t) => t.trim())
+    function setView(view) {
+      state.activeView = view;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      renderActiveView();
+    }
+
+    function toggleFormatOptions() {
+      const fmt = document.getElementById('compFormat').value;
+      document.getElementById('poolOptions').style.display = fmt === 'pool' ? 'block' : 'none';
+      document.getElementById('swissOptions').style.display = fmt === 'swiss' ? 'block' : 'none';
+    }
+
+    async function createCompetition() {
+      const name = document.getElementById('compName').value.trim();
+      const format = document.getElementById('compFormat').value;
+      const poolFinalMode = document.getElementById('poolFinalMode').value;
+      const swissRounds = Number(document.getElementById('swissRounds').value) || 5;
+      const teams = document.getElementById('compTeams').value
+        .split(/[\n,]+/)
+        .map(s => s.trim())
         .filter(Boolean);
 
-      if (!name) return showToast("Please enter a competition name.", "error");
-      if (competitions.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
-        return showToast("A competition with that name already exists.", "error");
+      if (!name) return alert('Enter a competition name.');
+      if (format === 'pool' && teams.length < 8) {
+        return alert('Pool Play requires at least 8 teams.');
       }
-      if (type === "Pool play" && teamNames.length < 8) {
-        return showToast("Pool play requires at least 8 teams.", "error");
-      }
-      if (teamNames.length < 2) {
-        return showToast("Please add at least 2 teams.", "error");
-      }
+      if (teams.length < 2) return alert('Enter at least 2 teams.');
 
-      const roundLabels = Array.from({ length: roundsCount }, (_, i) => `Round ${i + 1}`);
-      competitions.push({
-        name,
-        type,
-        option,
-        rounds: roundLabels,
-        teams: teamNames.map((t) => ({ name: t, scores: Array(roundsCount).fill(null), total: 0 }))
+      const comp = buildCompetition(name, format, teams, { poolFinalMode, swissRounds });
+      state.competitions.unshift(comp);
+      state.selectedCompId = comp.id;
+      saveLocal();
+      await pushCompetition(comp);
+      document.getElementById('compName').value = '';
+      document.getElementById('compTeams').value = '';
+      renderAll();
+    }
+
+    async function deleteCompetition(id) {
+      if (!confirm('Delete this competition?')) return;
+      state.competitions = state.competitions.filter(c => c.id !== id);
+      if (state.selectedCompId === id) {
+        state.selectedCompId = state.competitions[0]?.id || null;
+      }
+      saveLocal();
+      await deleteFromSheets(id);
+      renderAll();
+    }
+
+    function getSelectedScoringCompId() {
+      return document.getElementById('scoreCompSelect').value || state.selectedCompId;
+    }
+
+    function populateTeamDropdown() {
+      const compId = getSelectedScoringCompId();
+      const comp = state.competitions.find(c => c.id === compId);
+      const sel = document.getElementById('scoreTeamSelect');
+      if (!comp) { sel.innerHTML = ''; return; }
+      sel.innerHTML = comp.teams
+        .map(t => `<option value="${t.id}">${t.name} (${t.points} pts${t.eliminated ? ' - OUT' : ''})</option>`)
+        .join('');
+    }
+
+    async function confirmPoints() {
+      const compId = getSelectedScoringCompId();
+      const teamId = document.getElementById('scoreTeamSelect').value;
+      const pts = Number(document.getElementById('scorePointsInput').value);
+      const comp = state.competitions.find(c => c.id === compId);
+      if (!comp || !teamId || Number.isNaN(pts)) return;
+
+      const team = comp.teams.find(t => t.id === teamId);
+      team.points += pts;
+      if (pts > 0) team.wins += 1;
+
+      recalculateCompetition(comp);
+      state.selectedCompId = comp.id;
+      saveLocal();
+      await pushCompetition(comp);
+
+      document.getElementById('scoringFeedback').innerHTML =
+        `<div class="alert">Confirmed ${pts} pts for ${team.name}. Recalculated Round ${comp.round} pairings.</div>`;
+      populateTeamDropdown();
+      renderAll();
+    }
+
+    async function advanceRound(compId) {
+      const comp = state.competitions.find(c => c.id === compId);
+      if (!comp) return;
+      recalculateCompetition(comp);
+      saveLocal();
+      await pushCompetition(comp);
+      renderAll();
+    }
+
+    function renderAll() {
+      const selects = ['activeCompSelect', 'scoreCompSelect'];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = state.competitions
+          .map(c => `<option value="${c.id}" ${c.id === state.selectedCompId ? 'selected' : ''}>${c.name} (${c.format})</option>`)
+          .join('');
       });
 
-      document.getElementById("newCompName").value = "";
-      document.getElementById("newCompTeams").value = "";
-      populateDropdowns();
-      document.getElementById("viewCompSelect").value = name;
-      document.getElementById("scoreCompSelect").value = name;
-      populateScoreTeams();
-      renderCurrentView();
-      updateStatus();
-      showToast(`Created "${name}"!`, "success");
-    }
-
-    function requestDeleteCompetition() {
-      const name = document.getElementById("deleteCompSelect").value;
-      if (!name) return;
-      if (competitions.length <= 1) {
-        return showToast("Cannot delete the last remaining competition.", "error");
-      }
-      document.getElementById("deleteConfirmText").textContent = `Delete "${name}"?`;
-      document.getElementById("deleteConfirmBox").classList.remove("hidden");
-    }
-
-    function confirmDeleteCompetition() {
-      const name = document.getElementById("deleteCompSelect").value;
-      document.getElementById("deleteConfirmBox").classList.add("hidden");
-      competitions = competitions.filter((c) => c.name !== name);
-      populateDropdowns();
-      renderCurrentView();
-      updateStatus();
-      showToast(`Deleted "${name}".`, "success");
-    }
-
-    // --- REFEREE SCORE ENTRY ---
-    function confirmScore() {
-      const compName = document.getElementById("scoreCompSelect").value;
-      const teamName = document.getElementById("scoreTeamSelect").value;
-      const roundIndex = Number(document.getElementById("scoreRoundSelect").value);
-      const rawPoints = document.getElementById("scorePointsInput").value;
-      const fb = document.getElementById("scoreFeedback");
-
-      if (!compName || !teamName || rawPoints === "") {
-        fb.textContent = "Please select a team and enter points.";
-        fb.style.color = "var(--red)";
-        fb.classList.remove("hidden");
-        return;
-      }
-
-      const points = Number(rawPoints);
-      if (isNaN(points)) {
-        fb.textContent = "Points must be a valid number.";
-        fb.style.color = "var(--red)";
-        fb.classList.remove("hidden");
-        return;
-      }
-
-      const comp = competitions.find((c) => c.name === compName);
-      if (comp) {
-        if (!comp.rounds[roundIndex]) comp.rounds[roundIndex] = `Round ${roundIndex + 1}`;
-        const team = comp.teams.find((t) => t.name === teamName);
-        if (team) {
-          while (team.scores.length < comp.rounds.length) team.scores.push(null);
-          team.scores[roundIndex] = points;
-          team.total = team.scores.reduce((sum, v) => sum + (v === null || isNaN(v) ? 0 : Number(v)), 0);
-        }
-      }
-
-      fb.textContent = `Saved ${points} pts for ${teamName}!`;
-      fb.style.color = "var(--green)";
-      fb.classList.remove("hidden");
-      document.getElementById("scorePointsInput").value = "";
-      document.getElementById("viewCompSelect").value = compName;
-      populateScoreTeams();
-      renderCurrentView();
-      showToast(`Recorded ${points} pts for ${teamName}`, "success");
-    }
-
-    // --- VIEWER & DIAGRAMS ---
-    function setViewMode(mode) {
-      viewMode = mode;
-      document.getElementById("btnCross").classList.toggle("active", mode === "crosstable");
-      document.getElementById("btnPool").classList.toggle("active", mode === "pooldraw");
-      document.getElementById("btnBracket").classList.toggle("active", mode === "bracket");
-      resetZoom();
-      renderCurrentView();
-    }
-
-    function renderCurrentView() {
-      const comp = competitions.find((c) => c.name === document.getElementById("viewCompSelect").value);
-      const canvas = document.getElementById("diagramCanvas");
-      const badge = document.getElementById("compTypeBadge");
-
+      const comp = state.competitions.find(c => c.id === state.selectedCompId);
+      const summary = document.getElementById('compSummary');
       if (!comp) {
-        canvas.innerHTML = `<p style="font-size:13px; color:var(--muted);">No active competitions found.</p>`;
-        badge.textContent = "";
-        document.getElementById("standingsTable").innerHTML = "";
+        summary.innerHTML = '<p>No active competitions yet.</p>';
+        document.getElementById('viewContainer').innerHTML = '';
         return;
       }
 
-      badge.textContent = comp.option ? `${comp.type} • ${comp.option}` : comp.type;
-      canvas.innerHTML =
-        viewMode === "crosstable"
-          ? buildCrossTableHTML(comp)
-          : viewMode === "pooldraw"
-          ? buildPoolDrawHTML(comp)
-          : buildBracketHTML(comp);
+      const nextPairingsHtml = comp.pairings.slice(0, 6).map(p => {
+        const a = comp.teams.find(t => t.id === p.a)?.name || 'TBD';
+        const b = comp.teams.find(t => t.id === p.b)?.name || 'TBD';
+        return `<span class="badge">${a} vs ${b}</span>`;
+      }).join(' ');
 
-      const sorted = [...comp.teams].sort((a, b) => b.total - a.total);
-      document.getElementById("standingsTable").innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Team</th>
-              ${comp.rounds.map((r) => `<th style="text-align:center;">${escapeHtml(r)}</th>`).join("")}
-              <th style="text-align:right;">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${sorted.map((t, i) => `
-              <tr class="${i === 0 ? "leader" : ""}">
-                <td style="font-weight:800; color:${i === 0 ? "var(--maroon)" : "#94a3b8"};">${i + 1}</td>
-                <td style="font-weight:600; white-space:nowrap;">${escapeHtml(t.name)}</td>
-                ${comp.rounds.map((_, ri) => `<td style="text-align:center; color:#475569;">${t.scores[ri] ?? "–"}</td>`).join("")}
-                <td style="text-align:right; font-weight:800; color:var(--maroon);">${t.total}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
+      summary.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.5rem">
+          <span class="badge">Format: ${comp.format.toUpperCase()}</span>
+          <span class="badge">Round: ${comp.round}</span>
+          <span class="badge">Teams: ${comp.teams.length}</span>
+        </div>
+        <div style="font-size:0.88rem"><strong>Next Pairings:</strong> ${nextPairingsHtml || 'None'}</div>
       `;
+
+      renderActiveView();
+      renderAdminList();
     }
 
-    function buildCrossTableHTML(comp) {
-      const teams = comp.teams;
-      if (!teams.length) return `<p style="font-size:13px; color:var(--muted);">No participants yet.</p>`;
-      return `
-        <table class="cross-table">
-          <thead>
-            <tr>
-              <th>Team</th>
-              ${teams.map((t) => `<th>${escapeHtml(t.name)}</th>`).join("")}
-              <th>Pts</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${teams.map((rt, r) => `
-              <tr>
-                <td class="team-col">${escapeHtml(rt.name)}</td>
-                ${teams.map((_, c) => r === c ? `<td class="diag">—</td>` : `<td>vs</td>`).join("")}
-                <td class="pts-col">${rt.total}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
+    function renderActiveView() {
+      const comp = state.competitions.find(c => c.id === state.selectedCompId);
+      const container = document.getElementById('viewContainer');
+      if (!comp) return;
 
-    function buildPoolDrawHTML(comp) {
-      const teams = comp.teams;
-      if (!teams.length) return `<p style="font-size:13px; color:var(--muted);">No participants yet.</p>`;
-      if (comp.type.toLowerCase().includes("ladder")) {
-        const ranked = [...teams].sort((a, b) => b.total - a.total);
-        return `
-          <div style="width:260px;">
-            ${ranked.map((t, i) => `
-              <div class="match-item" style="display:flex; justify-content:space-between; align-items:center; background:#fff;">
-                <span><strong style="color:var(--maroon);">#${i + 1}</strong> ${escapeHtml(t.name)}</span>
-                <span class="badge">${t.total} pts</span>
-              </div>
-            `).join("")}
+      if (state.activeView === 'crosstable') {
+        const sorted = [...comp.teams].sort((a, b) => b.points - a.points);
+        const rows = sorted.map((t, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td class="team-cell">${t.name} ${t.eliminated ? '<span class="badge">OUT</span>' : ''}</td>
+            <td><strong>${t.points}</strong></td>
+            <td>${t.wins}</td>
+            <td>${t.losses}</td>
+            ${sorted.map(o => `<td>${o.id === t.id ? '—' : ''}</td>`).join('')}
+          </tr>
+        `).join('');
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Team</th><th>Pts</th><th>W</th><th>L</th>
+                  ${sorted.map(o => `<th>${o.name}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
           </div>
         `;
-      }
-      const poolSize = comp.type.toLowerCase().includes("pool") && teams.length >= 8
-        ? Math.ceil(teams.length / Math.ceil(teams.length / 4))
-        : teams.length;
-      const pools = [];
-      for (let i = 0; i < teams.length; i += poolSize) pools.push(teams.slice(i, i + poolSize));
-      return `
-        <div class="pools-wrap">
-          ${pools.map((pool, pi) => {
-            const matches = [];
-            for (let a = 0; a < pool.length; a++) {
-              for (let b = a + 1; b < pool.length; b++) {
-                matches.push(`${escapeHtml(pool[a].name)} <span style="color:#94a3b8;">vs</span> ${escapeHtml(pool[b].name)}`);
-              }
-            }
-            return `
-              <div class="pool-box">
-                <h4>${pools.length > 1 ? `Pool ${String.fromCharCode(65 + pi)}` : "Matchups"}</h4>
-                ${matches.map((m) => `<div class="match-item">${m}</div>`).join("")}
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
-    }
-
-    // Pairs teams with the HIGHEST points against each other (#1 vs #2, #3 vs #4, etc.)
-    function buildBracketHTML(comp) {
-      const sorted = [...comp.teams].sort((a, b) => b.total - a.total);
-      if (sorted.length < 2) {
-        return `<p style="font-size:13px; color:var(--muted);">Add at least 2 teams to generate matchups.</p>`;
-      }
-
-      const renderMatch = (label, a, b) => `
-        <div class="bracket-match">
-          <div class="bracket-match-label">${escapeHtml(label)}</div>
-          <div class="bracket-row">
-            <span style="font-weight:600;">${escapeHtml(a ? a.name : "TBD")}</span>
-            <span class="bracket-score">${a ? a.total + " pts" : ""}</span>
-          </div>
-          <div class="bracket-row">
-            <span style="font-weight:600;">${escapeHtml(b ? b.name : "BYE")}</span>
-            <span class="bracket-score">${b ? b.total + " pts" : ""}</span>
-          </div>
-        </div>
-      `;
-
-      if (comp.option === "Tiered finals" && sorted.length >= 8) {
-        return `
-          <div style="display:flex; flex-direction:column; gap:18px;">
-            <div>
-              <div class="bracket-section-title">Cup Finals (Top Points Paired)</div>
-              <div class="bracket-col">
-                ${renderMatch("Cup Final: #1 vs #2", sorted[0], sorted[1])}
-                ${renderMatch("3rd / 4th: #3 vs #4", sorted[2], sorted[3])}
-              </div>
+      } else if (state.activeView === 'pooldraw') {
+        if (comp.pools.length) {
+          container.innerHTML = `<div class="pool-grid">${comp.pools.map(pool => `
+            <div class="pool-card">
+              <h3>${pool.name}</h3>
+              <ul style="padding-left:1.1rem;margin:0.5rem 0">
+                ${pool.teamIds.map(id => {
+                  const t = comp.teams.find(x => x.id === id);
+                  return `<li>${t ? t.name : id} — <strong>${t?.points ?? 0} pts</strong></li>`;
+                }).join('')}
+              </ul>
             </div>
-            <div>
-              <div class="bracket-section-title">Plate Finals</div>
-              <div class="bracket-col">
-                ${renderMatch("Plate Final: #5 vs #6", sorted[4], sorted[5])}
-              </div>
-            </div>
-            <div>
-              <div class="bracket-section-title">Bowl Finals</div>
-              <div class="bracket-col">
-                ${renderMatch("Bowl Final: #7 vs #8", sorted[6], sorted[7])}
-              </div>
+          `).join('')}</div>`;
+        } else {
+          const ordered = [...comp.teams].sort((a, b) => b.points - a.points);
+          container.innerHTML = `<div class="pool-card"><h3>${comp.format.toUpperCase()} Standings</h3><ol>${ordered.map(t => `<li>${t.name} — <strong>${t.points} pts</strong></li>`).join('')}</ol></div>`;
+        }
+      } else {
+        const rounds = comp.bracket.length ? comp.bracket : [{
+          title: 'Current Pairings',
+          matches: comp.pairings.map(p => ({ a: p.a, b: p.b, winner: null }))
+        }];
+        container.innerHTML = `
+          <div class="bracket-toolbar">
+            <button class="btn btn-outline" onclick="adjustZoom(0.15)">Zoom +</button>
+            <button class="btn btn-outline" onclick="adjustZoom(-0.15)">Zoom -</button>
+            <button class="btn btn-outline" onclick="resetZoom()">Reset</button>
+            <span style="font-size:0.85rem;color:var(--grey-text)">Drag to pan • Pinch/scroll to zoom</span>
+          </div>
+          <div class="bracket-viewport" id="bracketViewport">
+            <div class="bracket-canvas" id="bracketCanvas">
+              ${rounds.map(r => `
+                <div class="round-col">
+                  <div class="round-title">${r.title}</div>
+                  ${r.matches.map(m => {
+                    const ta = comp.teams.find(t => t.id === m.a);
+                    const tb = comp.teams.find(t => t.id === m.b);
+                    return `
+                      <div class="match-box">
+                        <div class="match-row ${ta?.eliminated ? 'eliminated' : ''}"><span>${ta ? ta.name : 'TBD'}</span><strong>${ta ? ta.points : ''}</strong></div>
+                        <div class="match-row ${tb?.eliminated ? 'eliminated' : ''}"><span>${tb ? tb.name : 'BYE'}</span><strong>${tb ? tb.points : ''}</strong></div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
+        initBracketPanZoom();
       }
-
-      const pairs = [];
-      for (let i = 0; i < sorted.length; i += 2) {
-        const rankA = i + 1;
-        const rankB = i + 2;
-        const label = sorted[i + 1] ? `Next Step: #${rankA} vs #${rankB}` : `Next Step: #${rankA} (BYE)`;
-        pairs.push(renderMatch(label, sorted[i], sorted[i + 1]));
-      }
-
-      return `
-        <div>
-          <div class="bracket-section-title">Next Step Matchups (Highest Points vs Highest Points)</div>
-          <div class="bracket-wrap">
-            <div class="bracket-col">${pairs.join("")}</div>
-          </div>
-        </div>
-      `;
     }
 
-    // --- PAN & ZOOM ---
-    function initPanZoom() {
-      const vp = document.getElementById("diagramViewport");
-      vp.addEventListener("pointerdown", (e) => {
-        isDragging = true;
-        startX = e.clientX - panX;
-        startY = e.clientY - panY;
-        vp.setPointerCapture(e.pointerId);
-      });
-      vp.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        panX = e.clientX - startX;
-        panY = e.clientY - startY;
-        applyTransform();
-      });
-      vp.addEventListener("pointerup", () => { isDragging = false; });
-      vp.addEventListener("pointercancel", () => { isDragging = false; });
-    }
-
-    function zoomDiagram(factor) {
-      scale = Math.min(Math.max(0.4, scale * factor), 3);
+    function adjustZoom(delta) {
+      zoom = Math.min(2.2, Math.max(0.5, Number((zoom + delta).toFixed(2))));
       applyTransform();
     }
-
     function resetZoom() {
-      scale = 1;
-      panX = 0;
-      panY = 0;
+      zoom = 1; pan = { x: 0, y: 0 };
       applyTransform();
     }
-
     function applyTransform() {
-      document.getElementById("diagramCanvas").style.transform =
-        `translate(${panX}px, ${panY}px) scale(${scale})`;
+      const canvas = document.getElementById('bracketCanvas');
+      if (canvas) canvas.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[m]));
+    function initBracketPanZoom() {
+      const vp = document.getElementById('bracketViewport');
+      if (!vp) return;
+      let dragging = false, start = { x: 0, y: 0 };
+
+      vp.onpointerdown = e => {
+        dragging = true;
+        vp.classList.add('dragging');
+        start = { x: e.clientX - pan.x, y: e.clientY - pan.y };
+      };
+      window.onpointermove = e => {
+        if (!dragging) return;
+        pan.x = e.clientX - start.x;
+        pan.y = e.clientY - start.y;
+        applyTransform();
+      };
+      window.onpointerup = () => {
+        dragging = false;
+        vp.classList.remove('dragging');
+      };
+      vp.onwheel = e => {
+        e.preventDefault();
+        adjustZoom(e.deltaY < 0 ? 0.1 : -0.1);
+      };
     }
+
+    function renderAdminList() {
+      const el = document.getElementById('adminCompList');
+      if (!el) return;
+      el.innerHTML = state.competitions.map(c => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--grey-border);gap:0.5rem;flex-wrap:wrap">
+          <div><strong>${c.name}</strong> <span class="badge">${c.format}</span> <span class="badge">Round ${c.round}</span></div>
+          <div style="display:flex;gap:0.4rem">
+            <button class="btn btn-outline" onclick="selectCompetition('${c.id}');switchMode('display')">View</button>
+            <button class="btn btn-danger" onclick="deleteCompetition('${c.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') || '<p>No competitions.</p>';
+    }
+
+    document.getElementById('sheetsUrlInput').value = getSheetsUrl();
+    loadLocal();
+    renderAll();
+    pullFromSheets();
   </script>
 </body>
 </html>
