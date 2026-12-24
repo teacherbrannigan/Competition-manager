@@ -6,15 +6,17 @@
   <title>Papatoetoe Intermediate — Competition Hub</title>
   <style>
     :root {
-      --maroon: #6b162a;
-      --maroon-dark: #4b0e1d;
-      --gold: #d4af37;
-      --gold-light: #f5e6a8;
-      --grey-bg: #e5e7eb;
-      --card-bg: #ffffff;
-      --text: #1f2937;
-      --muted: #4b5563;
-      --border: #cbd5e1;
+      --maroon: #5C0F24;
+      --maroon-dark: #3F0918;
+      --gold: #EAB308;
+      --gold-soft: #FEF08A;
+      --grey: #6B7280;
+      --bg-display: #F3F4F6;
+      --bg-referee: #D1D5DB;
+      --bg-admin: #FDE047;
+      --card: #FFFFFF;
+      --text: #111827;
+      --border: #9CA3AF;
     }
 
     * { box-sizing: border-box; }
@@ -22,757 +24,780 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-display);
       color: var(--text);
-      background: var(--grey-bg);
+      min-height: 100vh;
       transition: background-color 0.25s ease;
     }
-    body.mode-observer { background: #f1f5f9; }
-    body.mode-referee  { background: #cbd5e1; }
-    body.mode-admin    { background: #f7e79c; }
+    body.mode-referee { background: var(--bg-referee); }
+    body.mode-admin { background: var(--bg-admin); }
 
     header {
       background: var(--maroon);
       color: #fff;
       border-bottom: 4px solid var(--gold);
-      padding: 0.9rem 1.25rem;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .brand { display: flex; align-items: center; gap: 0.75rem; }
-    .crest {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--maroon-dark); border: 2px solid var(--gold);
-      display: grid; place-items: center; font-weight: 800; color: var(--gold);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.02em; }
-    .brand small { color: var(--gold-light); }
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--gold);
+      color: var(--maroon-dark);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; }
+    .brand small { color: var(--gold-soft); display: block; font-size: 0.75rem; }
 
-    nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
     button, select, input {
       font: inherit;
       border-radius: 8px;
       border: 1px solid var(--border);
-      padding: 0.5rem 0.75rem;
+      padding: 8px 12px;
     }
     button {
       cursor: pointer;
-      background: var(--maroon);
+      font-weight: 600;
+      background: var(--maroon-dark);
       color: #fff;
       border-color: var(--gold);
-      font-weight: 600;
     }
-    button.secondary { background: #fff; color: var(--maroon); border-color: var(--maroon); }
-    button.danger { background: #991b1b; border-color: #fca5a5; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: #E5E7EB; color: #111827; border-color: #6B7280; }
+    button.gold { background: var(--gold); color: var(--maroon-dark); border-color: var(--maroon); }
+    button.danger { background: #991B1B; color: #fff; border-color: #FCA5A5; }
 
-    main { max-width: 1200px; margin: 1.25rem auto; padding: 0 1rem 3rem; }
+    main {
+      max-width: 1200px;
+      margin: 16px auto;
+      padding: 0 14px 40px;
+    }
 
     .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--maroon);
+      background: var(--card);
+      border: 2px solid var(--maroon);
       border-radius: 12px;
-      padding: 1rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
     }
 
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .badge {
-      display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; background: var(--gold-light); color: var(--maroon-dark);
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--maroon);
+      color: var(--gold);
     }
-    .badge.dq { background: #fee2e2; color: #991b1b; }
+    .pill.defaulted { background: #7F1D1D; color: #FECACA; }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.92rem; }
-    th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align: left; }
-    th { background: var(--maroon); color: #fff; }
+    /* Views */
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid #CBD5E1; padding: 8px; text-align: center; }
+    th { background: var(--maroon); color: var(--gold); }
 
-    /* Zoomable Bracket Viewport */
-    .viewport-wrap {
+    /* Zoomable Bracket */
+    .viewport {
       position: relative;
-      height: 440px;
+      height: 430px;
       overflow: hidden;
       border: 2px solid var(--maroon);
       border-radius: 10px;
-      background: #f8fafc;
+      background: #F9FAFB;
       touch-action: none;
     }
-    .viewport-controls {
-      position: absolute; top: 10px; right: 10px; z-index: 5;
-      display: flex; gap: 0.35rem;
+    .zoom-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      gap: 6px;
     }
     .canvas {
       transform-origin: 0 0;
       display: flex;
-      gap: 2.5rem;
-      padding: 2rem;
+      gap: 28px;
+      padding: 24px;
       min-width: max-content;
     }
-    .round-col { display: flex; flex-direction: column; justify-content: space-around; gap: 1rem; min-width: 220px; }
+    .round-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 14px;
+      min-width: 210px;
+    }
+    .round-col h4 {
+      margin: 0 0 6px;
+      text-align: center;
+      color: var(--maroon);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 4px;
+    }
     .match-box {
-      background: #fff; border: 2px solid var(--maroon); border-radius: 8px;
-      padding: 0.5rem 0.7rem; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-    }
-    .match-box .team { display: flex; justify-content: space-between; padding: 0.15rem 0; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-      display: none; place-items: center; z-index: 50; padding: 1rem;
-    }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      background: #fff; border-top: 5px solid var(--maroon); border-radius: 12px;
-      max-width: 440px; width: 100%; padding: 1.25rem;
+      background: #fff;
+      border: 2px solid var(--maroon);
+      border-left: 6px solid var(--gold);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
     }
 
-    .hidden { display: none !important; }
-    label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; }
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .pool-card {
+      border: 1px solid var(--maroon);
+      border-radius: 8px;
+      padding: 10px;
+      background: #FFFDF7;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--maroon);
+      color: var(--gold);
+      border: 2px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      z-index: 50;
+      display: none;
+    }
   </style>
 </head>
-<body class="mode-observer">
+<body>
   <header>
     <div class="brand">
-      <div class="crest">PI</div>
+      <div class="brand-badge">PI</div>
       <div>
-        <h1>Papatoetoe Intermediate Competitions</h1>
-        <small id="modeLabel">Observer Display</small>
+        <h1>Papatoetoe Intermediate</h1>
+        <small id="modeLabel">Display Mode — Active Competitions</small>
       </div>
     </div>
     <nav>
-      <button class="secondary" onclick="switchToObserver()">Display</button>
-      <button class="secondary" onclick="openAuthModal('referee')">Referee</button>
-      <button class="secondary" onclick="openAuthModal('admin')">Admin</button>
-      <button onclick="refreshCompetitions()">Refresh</button>
+      <button onclick="switchMode('display')">Display</button>
+      <button onclick="openAuth('referee')">Referee</button>
+      <button class="gold" onclick="openAuth('admin')">Admin</button>
+      <button class="secondary" onclick="refreshFromSheet()">Refresh</button>
     </nav>
   </header>
 
   <main>
-    <!-- API Endpoint Config (stored locally in browser) -->
-    <div class="card">
+    <!-- AUTH MODAL CARD -->
+    <div id="authCard" class="card" style="display:none;">
+      <h3 id="authTitle">Enter PIN</h3>
       <div class="row">
-        <label style="flex:1; min-width:240px;">
-          Google Apps Script Web App URL
-          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbzq8qPhQKAsCZrpH-EUO_q73Kcl1Qg4r01CPWeUCwAHqdZB8Hw_iXa8VST-HEHIudpxvQ/exec" />
-        </label>
-        <button onclick="saveApiUrl()">Save URL</button>
-        <span id="statusText" class="badge">Ready</span>
+        <input id="pinInput" type="password" placeholder="Enter PIN" inputmode="numeric" />
+        <button class="gold" onclick="submitAuth()">Unlock</button>
+        <button class="secondary" onclick="closeAuth()">Cancel</button>
       </div>
     </div>
 
-    <!-- Active Competitions Selector -->
-    <div class="card">
-      <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <label>
-            Active Competition
-            <select id="compSelect" onchange="selectCompetition(this.value)"></select>
-          </label>
-          <span id="compMeta" class="badge"></span>
+    <!-- DISPLAY MODE -->
+    <section id="displaySection">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;color:var(--maroon);">Active Competitions</h2>
+          <select id="activeCompSelect" onchange="selectComp(this.value)"></select>
         </div>
-        <div class="row">
-          <button class="secondary" onclick="setViewTab('crosstable')">Cross Table</button>
-          <button class="secondary" onclick="setViewTab('pooldraw')">Pool Draw</button>
-          <button class="secondary" onclick="setViewTab('bracket')">Zoom Bracket</button>
+        <div id="compSummary" style="margin-top:8px;"></div>
+
+        <div class="view-tabs">
+          <button onclick="setView('crosstable')">Cross Table</button>
+          <button onclick="setView('pooldraw')">Pool Draw</button>
+          <button onclick="setView('bracket')">Zoomable Bracket</button>
+          <button onclick="setView('ladder')">Ladder</button>
         </div>
+
+        <div id="viewContainer"></div>
       </div>
-    </div>
-
-    <!-- View Panels -->
-    <div id="viewCrosstable" class="card">
-      <h3>Cross Table & Standings</h3>
-      <div id="crosstableContainer"></div>
-    </div>
-
-    <div id="viewPooldraw" class="card hidden">
-      <h3>Pool Draw & Pairings</h3>
-      <div id="pooldrawContainer"></div>
-    </div>
-
-    <div id="viewBracket" class="card hidden">
-      <h3>Zoomable Bracket Diagram</h3>
-      <div class="viewport-wrap" id="bracketViewport">
-        <div class="viewport-controls">
-          <button class="secondary" onclick="zoomBracket(0.15)">+</button>
-          <button class="secondary" onclick="zoomBracket(-0.15)">-</button>
-          <button class="secondary" onclick="resetBracketView()">Reset</button>
-        </div>
-        <div class="canvas" id="bracketCanvas"></div>
-      </div>
-    </div>
-
-    <!-- Referee Panel -->
-    <section id="refereePanel" class="card hidden">
-      <h2>Referee Scoring</h2>
-      <div class="row">
-        <label>
-          Round
-          <select id="refRoundSelect" onchange="populateRefTeams()"></select>
-        </label>
-        <label>
-          Team
-          <select id="refTeamSelect"></select>
-        </label>
-        <label>
-          Points
-          <input id="refPointsInput" type="number" step="0.5" min="0" value="0" />
-        </label>
-        <label>
-          Status
-          <select id="refStatusSelect">
-            <option value="PLAYED">Played</option>
-            <option value="D">D — Default / Disqualified</option>
-          </select>
-        </label>
-        <button onclick="submitPoints('referee')">Confirm</button>
-        <button id="refShuffleBtn" class="secondary hidden" onclick="shuffleLadder()">Shuffle Ladder</button>
-      </div>
-      <p id="refLockNotice" style="color:var(--muted); margin-top:0.6rem;"></p>
     </section>
 
-    <!-- Admin Panel -->
-    <section id="adminPanel" class="card hidden">
-      <h2>Admin Controls</h2>
+    <!-- REFEREE MODE -->
+    <section id="refereeSection" style="display:none;">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--maroon);">Referee Scoring</h2>
+        <div class="grid-2">
+          <div>
+            <label>Competition</label><br/>
+            <select id="refCompSelect" style="width:100%;" onchange="renderRefereeForm()"></select>
+          </div>
+          <div>
+            <label>Round</label><br/>
+            <select id="refRoundSelect" style="width:100%;"></select>
+          </div>
+          <div>
+            <label>Team (current points hidden)</label><br/>
+            <select id="refTeamSelect" style="width:100%;"></select>
+          </div>
+          <div>
+            <label>Points</label><br/>
+            <input id="refPointsInput" type="number" step="1" placeholder="e.g. 3" style="width:100%;" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <label><input id="refDefaultCheckbox" type="checkbox" /> Default / Disqualified (D)</label>
+          <button class="gold" onclick="submitPoints('referee')">Confirm Points</button>
+          <button id="refShuffleBtn" class="secondary" style="display:none;" onclick="shuffleLadder()">Shuffle Ladder (Scored / D)</button>
+        </div>
+      </div>
+    </section>
 
-      <div class="row" style="margin-bottom:1rem;">
-        <label>
-          <input type="checkbox" id="lockRefEditsCheckbox" onchange="toggleLockRefEdits(this.checked)" />
-          Lock referee edits after points are submitted (Admin override required)
-        </label>
-        <button class="danger" onclick="openDeleteModal()">Delete Competition</button>
+    <!-- ADMIN MODE -->
+    <section id="adminSection" style="display:none;">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--maroon);">Admin Controls</h2>
+        <div class="grid-2">
+          <div>
+            <label>Google Apps Script Web App URL (Admin Only)</label><br/>
+            <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbz97ZLYnqVthQyS3mr7jF4Lwdr9N_HMYDj2Fe2xsdckbEj1NTk4UG4for1BmkXoMCoK7w/exec" />
+          </div>
+          <div>
+            <label><input id="lockRefCheckbox" type="checkbox" /> Lock referee edits once points are submitted (Admin override only)</label>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label>Referee PIN</label><br/>
+            <input id="refPinInput" type="text" />
+          </div>
+          <div>
+            <label>Admin PIN</label><br/>
+            <input id="adminPinInput" type="text" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="gold" onclick="saveAdminSettings()">Save Settings</button>
+        </div>
       </div>
 
-      <div class="grid">
-        <div class="card" style="margin:0;">
-          <h3>Create Competition</h3>
-          <div class="grid">
-            <label>Name <input id="newCompName" type="text" placeholder="Year 8 Netball" /></label>
-            <label>
-              Type
-              <select id="newCompType" onchange="togglePoolOptions()">
-                <option value="POOL_PLAY">Pool Play (8+ teams)</option>
-                <option value="SINGLE_ELIM">Single Elimination</option>
-                <option value="SWISS">No Elimination (Swiss)</option>
-                <option value="LADDER">Ladder</option>
-              </select>
-            </label>
-            <label id="poolFinalsWrap">
-              Pool Finals Mode
-              <select id="newPoolFinalsMode">
-                <option value="FINALS_ONLY">Semi-Finals & Finals</option>
-                <option value="TIERED">Tiered Finals</option>
-              </select>
-            </label>
-            <label>
-              Teams (one per line)
-              <textarea id="newCompTeams" rows="6" placeholder="Team A
-Team B
-Team C"></textarea>
-            </label>
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--maroon);">Create New Competition</h3>
+        <div class="grid-2">
+          <div>
+            <label>Competition Name</label><br/>
+            <input id="newCompName" type="text" placeholder="e.g. Year 8 Futsal" style="width:100%;" />
           </div>
-          <button style="margin-top:0.75rem;" onclick="createCompetition()">Create Competition</button>
+          <div>
+            <label>Format</label><br/>
+            <select id="newCompType" style="width:100%;" onchange="togglePoolOptions()">
+              <option value="pool">Pool Play (8+ teams)</option>
+              <option value="single">Single Elimination</option>
+              <option value="swiss">No Elimination (Swiss)</option>
+              <option value="ladder">Ladder</option>
+            </select>
+          </div>
+          <div id="poolFinalsWrap">
+            <label>Pool Finals Mode</label><br/>
+            <select id="poolFinalsMode" style="width:100%;">
+              <option value="finals_only">Just Finals (Semi & Final)</option>
+              <option value="tiered">Tiered Final Games</option>
+            </select>
+          </div>
+          <div>
+            <label>Swiss Rounds (if Swiss)</label><br/>
+            <input id="swissRounds" type="number" value="4" min="1" max="12" style="width:100%;" />
+          </div>
         </div>
+        <div style="margin-top:10px;">
+          <label>Teams (one per line)</label><br/>
+          <textarea id="newCompTeams" rows="6" style="width:100%;border-radius:8px;padding:8px;" placeholder="Team A&#10;Team B&#10;Team C"></textarea>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="gold" onclick="createCompetition()">Create Competition</button>
+        </div>
+      </div>
 
-        <div class="card" style="margin:0;">
-          <h3>Admin Password Settings</h3>
-          <div class="grid">
-            <label>New Referee Code <input id="newRefCode" type="password" placeholder="Default 1212" /></label>
-            <label>New Admin Code <input id="newAdminCode" type="password" placeholder="Default 8989" /></label>
-          </div>
-          <button style="margin-top:0.75rem;" onclick="updatePasswords()">Save Passwords</button>
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--maroon);">Admin Point Entry / Override</h3>
+        <div class="grid-2">
+          <select id="admCompSelect" onchange="renderAdminScoreForm()"></select>
+          <select id="admRoundSelect"></select>
+          <select id="admTeamSelect"></select>
+          <input id="admPointsInput" type="number" placeholder="Points" />
         </div>
+        <div class="row" style="margin-top:10px;">
+          <label><input id="admDefaultCheckbox" type="checkbox" /> Default / Disqualified (D)</label>
+          <button class="gold" onclick="submitPoints('admin')">Confirm Points (Admin)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;color:var(--maroon);">Manage / Delete Competitions</h3>
+        <div id="adminCompList"></div>
       </div>
     </section>
   </main>
 
-  <!-- Auth Modal -->
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 id="authTitle">Enter Code</h3>
-      <label>Password <input id="authPasswordInput" type="password" /></label>
-      <div class="row" style="margin-top:1rem; justify-content:flex-end;">
-        <button class="secondary" onclick="closeAuthModal()">Cancel</button>
-        <button onclick="verifyAuth()">Enter</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Default Warning Modal -->
-  <div id="dqModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 style="color:#991b1b;">Warning: Team Defaulted (D)</h3>
-      <p id="dqModalText"></p>
-      <div class="row" style="justify-content:flex-end;">
-        <button onclick="closeModal('dqModal')">OK</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Delete Confirmation Modal -->
-  <div id="deleteModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Confirm Deletion</h3>
-      <p>Are you sure you want to permanently delete this competition?</p>
-      <div class="row" style="justify-content:flex-end;">
-        <button class="secondary" onclick="closeModal('deleteModal')">Cancel</button>
-        <button class="danger" onclick="confirmDeleteCompetition()">Delete</button>
-      </div>
-    </div>
-  </div>
+  <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_API_KEY = 'pi_apps_script_url';
-    let state = {
-      mode: 'observer',
-      authTarget: null,
-      competitions: [],
-      selectedId: null,
-      activeTab: 'crosstable',
-      passwords: { referee: '1212', admin: '8989' },
-      bracket: { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 }
-    };
+    const STORAGE_KEY = 'pi_comp_state_v1';
+    const URL_KEY = 'pi_apps_script_url';
 
-    document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_API_KEY) || '';
-    initBracketPanZoom();
-    refreshCompetitions();
+    let state = loadLocalState();
+    let pendingMode = null;
+    let currentView = 'crosstable';
+    let zoom = 1, panX = 0, panY = 0, dragging = false, startX = 0, startY = 0;
 
-    function saveApiUrl() {
-      const url = document.getElementById('apiUrlInput').value.trim();
-      localStorage.setItem(STORAGE_API_KEY, url);
-      setStatus('URL Saved');
-      refreshCompetitions();
-    }
-
-    function setStatus(msg) { document.getElementById('statusText').textContent = msg; }
-
-    function switchToObserver() {
-      state.mode = 'observer';
-      applyModeUI();
-    }
-
-    function openAuthModal(target) {
-      state.authTarget = target;
-      document.getElementById('authTitle').textContent =
-        target === 'admin' ? 'Admin Access Code' : 'Referee Access Code';
-      document.getElementById('authPasswordInput').value = '';
-      document.getElementById('authModal').classList.add('open');
-    }
-    function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-    function verifyAuth() {
-      const code = document.getElementById('authPasswordInput').value;
-      const expected = state.passwords[state.authTarget];
-      if (code === expected) {
-        state.mode = state.authTarget;
-        closeAuthModal();
-        applyModeUI();
-      } else {
-        alert('Incorrect code.');
-      }
-    }
-
-    function applyModeUI() {
-      document.body.className = `mode-${state.mode}`;
-      const labels = {
-        observer: 'Observer Display',
-        referee: 'Referee Mode',
-        admin: 'Admin Mode'
-      };
-      document.getElementById('modeLabel').textContent = labels[state.mode];
-      document.getElementById('refereePanel').classList.toggle('hidden', state.mode === 'observer');
-      document.getElementById('adminPanel').classList.toggle('hidden', state.mode !== 'admin');
-      renderCompetition();
-    }
-
-    async function apiCall(payload) {
-      const url = localStorage.getItem(STORAGE_API_KEY);
-      if (!url) {
-        // Local fallback so the UI works before Apps Script is connected
-        return localFallback(payload);
-      }
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return res.json();
-    }
-
-    function localFallback(payload) {
-      const key = 'pi_local_comps_v1';
-      const pwKey = 'pi_local_pw_v1';
-      const comps = JSON.parse(localStorage.getItem(key) || '[]');
-      const pws = JSON.parse(localStorage.getItem(pwKey) || '{"referee":"1212","admin":"8989"}');
-
-      if (payload.action === 'list') return { ok: true, competitions: comps, passwords: pws };
-      if (payload.action === 'savePasswords') {
-        localStorage.setItem(pwKey, JSON.stringify(payload.passwords));
-        return { ok: true, passwords: payload.passwords };
-      }
-      if (payload.action === 'upsert') {
-        const idx = comps.findIndex(c => c.id === payload.competition.id);
-        if (idx >= 0) comps[idx] = payload.competition; else comps.push(payload.competition);
-        localStorage.setItem(key, JSON.stringify(comps));
-        return { ok: true };
-      }
-      if (payload.action === 'delete') {
-        const filtered = comps.filter(c => c.id !== payload.id);
-        localStorage.setItem(key, JSON.stringify(filtered));
-        return { ok: true };
-      }
-      return { ok: false };
-    }
-
-    async function refreshCompetitions() {
-      setStatus('Refreshing...');
+    function loadLocalState() {
       try {
-        const data = await apiCall({ action: 'list' });
-        if (data.ok) {
-          state.competitions = data.competitions || [];
-          if (data.passwords) state.passwords = data.passwords;
-          if (!state.selectedId && state.competitions.length) {
-            state.selectedId = state.competitions[0].id;
-          }
-          renderSelector();
-          renderCompetition();
-          setStatus('Up to date');
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.competitions)) return saved;
+      } catch {}
+      return {
+        settings: { refereePin: '1212', adminPin: '8989', lockRefereeEdits: true },
+        competitions: []
+      };
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    function getScriptUrl() {
+      return localStorage.getItem(URL_KEY) || '';
+    }
+
+    async function refreshFromSheet() {
+      const url = getScriptUrl();
+      if (!url) {
+        renderAll();
+        toast('Refreshed local view (set Sheet URL in Admin)');
+        return;
+      }
+      try {
+        const res = await fetch(`${url}?action=getState`);
+        const data = await res.json();
+        if (data.ok && data.state) {
+          state = data.state;
+          saveLocalState();
+          renderAll();
+          toast('Refreshed from Google Sheet');
         }
       } catch (e) {
-        setStatus('Offline / Local');
+        toast('Refresh failed — using local cache');
       }
     }
 
-    function renderSelector() {
-      const sel = document.getElementById('compSelect');
-      sel.innerHTML = state.competitions.map(c =>
-        `<option value="${c.id}" ${c.id === state.selectedId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
-      ).join('');
+    async function persistState() {
+      saveLocalState();
+      const url = getScriptUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'saveState', state })
+        });
+      } catch {}
     }
 
-    function selectCompetition(id) {
-      state.selectedId = id;
-      renderCompetition();
+    function openAuth(mode) {
+      pendingMode = mode;
+      document.getElementById('authTitle').textContent = `${mode.toUpperCase()} PIN Required`;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('authCard').style.display = 'block';
+    }
+    function closeAuth() {
+      pendingMode = null;
+      document.getElementById('authCard').style.display = 'none';
+    }
+    function submitAuth() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const expected = pendingMode === 'admin' ? state.settings.adminPin : state.settings.refereePin;
+      if (pin === expected) {
+        const target = pendingMode;
+        closeAuth();
+        switchMode(target);
+      } else {
+        toast('Incorrect PIN');
+      }
     }
 
-    function getCurrentComp() {
-      return state.competitions.find(c => c.id === state.selectedId) || null;
+    function switchMode(mode) {
+      document.body.classList.remove('mode-referee', 'mode-admin');
+      document.getElementById('displaySection').style.display = mode === 'display' ? 'block' : 'none';
+      document.getElementById('refereeSection').style.display = mode === 'referee' ? 'block' : 'none';
+      document.getElementById('adminSection').style.display = mode === 'admin' ? 'block' : 'none';
+
+      if (mode === 'referee') {
+        document.body.classList.add('mode-referee');
+        document.getElementById('modeLabel').textContent = 'Referee Mode — Points Entry';
+      } else if (mode === 'admin') {
+        document.body.classList.add('mode-admin');
+        document.getElementById('modeLabel').textContent = 'Admin Mode — Setup & Overrides';
+        document.getElementById('scriptUrlInput').value = getScriptUrl();
+        document.getElementById('lockRefCheckbox').checked = !!state.settings.lockRefereeEdits;
+        document.getElementById('refPinInput').value = state.settings.refereePin;
+        document.getElementById('adminPinInput').value = state.settings.adminPin;
+      } else {
+        document.getElementById('modeLabel').textContent = 'Display Mode — Active Competitions';
+      }
+      renderAll();
     }
 
     function togglePoolOptions() {
-      const t = document.getElementById('newCompType').value;
-      document.getElementById('poolFinalsWrap').classList.toggle('hidden', t !== 'POOL_PLAY');
+      const type = document.getElementById('newCompType').value;
+      document.getElementById('poolFinalsWrap').style.display = type === 'pool' ? 'block' : 'none';
     }
 
-    async function createCompetition() {
+    function createCompetition() {
       const name = document.getElementById('newCompName').value.trim();
       const type = document.getElementById('newCompType').value;
-      const finalsMode = document.getElementById('newPoolFinalsMode').value;
+      const finalsMode = document.getElementById('poolFinalsMode').value;
+      const swissRounds = Math.max(1, parseInt(document.getElementById('swissRounds').value || '4', 10));
       let teams = document.getElementById('newCompTeams').value
         .split('\n').map(s => s.trim()).filter(Boolean);
 
-      if (!name || teams.length < 2) return alert('Enter a name and at least 2 teams.');
-      if (type === 'POOL_PLAY' && teams.length < 8) {
-        return alert('Pool Play requires at least 8 teams.');
-      }
-      if (type !== 'LADDER' && teams.length % 2 === 1) {
-        teams.push('REST');
+      if (!name || teams.length < 2) return toast('Enter a name and at least 2 teams');
+      if (type === 'pool' && teams.length < 8) return toast('Pool play requires at least 8 teams');
+
+      if (teams.length % 2 === 1) teams.push('Rest');
+
+      const teamObjs = teams.map((t, idx) => ({
+        id: 't_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+        name: t,
+        isRest: t.toLowerCase() === 'rest',
+        points: 0,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+        defaulted: false,
+        rank: idx + 1
+      }));
+
+      const pools = [];
+      if (type === 'pool') {
+        const poolCount = Math.max(2, Math.floor(teamObjs.length / 4));
+        for (let i = 0; i < poolCount; i++) pools.push([]);
+        teamObjs.forEach((t, i) => pools[i % poolCount].push(t.id));
       }
 
       const comp = {
-        id: 'comp_' + Date.now(),
+        id: 'c_' + Date.now(),
         name,
         type,
         finalsMode,
-        lockRefereeEdits: false,
-        rounds: 1,
-        teams: teams.map((t, i) => ({
-          name: t,
-          rank: i + 1,
-          wins: 0, draws: 0, losses: 0, points: 0,
-          defaulted: false,
-          eliminated: false,
-          lockedByRef: {},
-          scores: {}
-        })),
-        matches: [buildRoundMatches(teams, 1, type)]
+        swissRounds,
+        rounds: 3,
+        teams: teamObjs,
+        pools,
+        scores: {}, // key: `${round}__${teamId}` -> { points, defaulted, lockedByRef }
+        bracketColumns: [buildRoundPairings(teamObjs, 1)]
       };
 
-      await apiCall({ action: 'upsert', competition: comp });
-      state.selectedId = comp.id;
-      document.getElementById('newCompName').value = '';
-      document.getElementById('newCompTeams').value = '';
-      await refreshCompetitions();
+      state.competitions.push(comp);
+      persistState();
+      renderAll();
+      toast('Competition created');
     }
 
-    function buildRoundMatches(teamNames, round, type) {
-      const pool = [...teamNames];
-      if (type !== 'LADDER' && pool.length % 2 === 1) pool.push('REST');
+    function buildRoundPairings(teams, roundNum) {
+      const active = teams.filter(t => !t.defaulted);
+      const sorted = [...active].sort((a, b) => b.points - a.points);
+      if (sorted.length % 2 === 1) sorted.push({ id: 'rest_' + roundNum, name: 'Rest', isRest: true });
       const pairs = [];
-      for (let i = 0; i < pool.length; i += 2) {
+      for (let i = 0; i < sorted.length; i += 2) {
         pairs.push({
-          round,
-          home: pool[i],
-          away: pool[i + 1] || 'REST',
-          homePts: null,
-          awayPts: null,
-          done: false
+          round: roundNum,
+          a: sorted[i].name,
+          b: sorted[i + 1].name,
+          completed: false
         });
       }
       return pairs;
     }
 
-    function setViewTab(tab) {
-      state.activeTab = tab;
-      ['crosstable', 'pooldraw', 'bracket'].forEach(t => {
-        document.getElementById('view' + t[0].toUpperCase() + t.slice(1))
-          .classList.toggle('hidden', t !== tab);
-      });
+    function deleteCompetition(id) {
+      const comp = state.competitions.find(c => c.id === id);
+      if (!comp) return;
+      if (!confirm(`Delete "${comp.name}"? This cannot be undone.`)) return;
+      state.competitions = state.competitions.filter(c => c.id !== id);
+      persistState();
+      renderAll();
+      toast('Competition deleted');
     }
 
-    function renderCompetition() {
-      const comp = getCurrentComp();
+    function saveAdminSettings() {
+      localStorage.setItem(URL_KEY, document.getElementById('scriptUrlInput').value.trim());
+      state.settings.lockRefereeEdits = document.getElementById('lockRefCheckbox').checked;
+      state.settings.refereePin = document.getElementById('refPinInput').value.trim() || '1212';
+      state.settings.adminPin = document.getElementById('adminPinInput').value.trim() || '8989';
+      persistState();
+      toast('Admin settings saved');
+    }
+
+    function submitPoints(role) {
+      const isAdmin = role === 'admin';
+      const compId = document.getElementById(isAdmin ? 'admCompSelect' : 'refCompSelect').value;
+      const round = parseInt(document.getElementById(isAdmin ? 'admRoundSelect' : 'refRoundSelect').value, 10);
+      const teamId = document.getElementById(isAdmin ? 'admTeamSelect' : 'refTeamSelect').value;
+      const pts = parseFloat(document.getElementById(isAdmin ? 'admPointsInput' : 'refPointsInput').value || '0');
+      const isDefault = document.getElementById(isAdmin ? 'admDefaultCheckbox' : 'refDefaultCheckbox').checked;
+
+      const comp = state.competitions.find(c => c.id === compId);
+      if (!comp) return;
+
+      const key = `${round}__${teamId}`;
+      const existing = comp.scores[key];
+      if (!isAdmin && state.settings.lockRefereeEdits && existing) {
+        return toast('Locked: Referee edits disabled after submission. Ask Admin.');
+      }
+
+      comp.scores[key] = { points: isDefault ? 0 : pts, defaulted: isDefault, lockedByRef: true };
+
+      const team = comp.teams.find(t => t.id === teamId);
+      if (team) {
+        if (isDefault) {
+          team.defaulted = true;
+          alert(`WARNING: ${team.name} has been DEFAULTED (D) and removed from future rounds.`);
+        } else {
+          team.points += pts;
+          if (pts > 0) team.wins += 1;
+          else if (pts === 0) team.draws += 1;
+          else team.losses += 1;
+        }
+      }
+
+      // Advance bracket column only when all non-rest teams in current round have scores
+      const currentColIdx = round - 1;
+      const col = comp.bracketColumns[currentColIdx];
+      if (col && col.every(m => true)) {
+        const scoredCount = Object.keys(comp.scores).filter(k => k.startsWith(round + '__')).length;
+        const needed = comp.teams.filter(t => !t.isRest && !t.defaulted).length;
+        if (scoredCount >= needed && !comp.bracketColumns[round]) {
+          comp.bracketColumns.push(buildRoundPairings(comp.teams, round + 1));
+        }
+      }
+
+      persistState();
+      renderAll();
+      toast('Points confirmed');
+    }
+
+    function shuffleLadder() {
+      const compId = document.getElementById('refCompSelect').value;
+      const comp = state.competitions.find(c => c.id === compId);
+      if (!comp || comp.type !== 'ladder') return;
+
+      const affected = comp.teams.filter(t =>
+        t.defaulted || Object.keys(comp.scores).some(k => k.endsWith('__' + t.id))
+      );
+      const others = comp.teams.filter(t => !affected.includes(t));
+      for (let i = affected.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [affected[i], affected[j]] = [affected[j], affected[i]];
+      }
+      comp.teams = [...others, ...affected].map((t, i) => ({ ...t, rank: i + 1 }));
+      persistState();
+      renderAll();
+      toast('Ladder shuffled for scored/defaulted teams');
+    }
+
+    function selectComp(id) {
+      renderDisplayView(id);
+    }
+    function setView(v) {
+      currentView = v;
+      const id = document.getElementById('activeCompSelect').value;
+      renderDisplayView(id);
+    }
+
+    function renderAll() {
+      const selects = ['activeCompSelect', 'refCompSelect', 'admCompSelect'];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = state.competitions.map(c => `<option value="${c.id}">${c.name} (${c.type})</option>`).join('');
+        if (prev && state.competitions.some(c => c.id === prev)) el.value = prev;
+      });
+
+      const activeId = document.getElementById('activeCompSelect').value;
+      renderDisplayView(activeId);
+      renderRefereeForm();
+      renderAdminScoreForm();
+      renderAdminCompList();
+    }
+
+    function renderRefereeForm() {
+      const comp = state.competitions.find(c => c.id === document.getElementById('refCompSelect').value);
+      const rSel = document.getElementById('refRoundSelect');
+      const tSel = document.getElementById('refTeamSelect');
+      const shuf = document.getElementById('refShuffleBtn');
+      if (!comp) { rSel.innerHTML = ''; tSel.innerHTML = ''; return; }
+
+      const maxRound = Math.max(comp.rounds || 3, comp.bracketColumns.length);
+      rSel.innerHTML = Array.from({ length: maxRound }, (_, i) => `<option value="${i + 1}">Round ${i + 1}</option>`).join('');
+      tSel.innerHTML = comp.teams.filter(t => !t.isRest).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      shuf.style.display = comp.type === 'ladder' ? 'inline-block' : 'none';
+    }
+
+    function renderAdminScoreForm() {
+      const comp = state.competitions.find(c => c.id === document.getElementById('admCompSelect').value);
+      const rSel = document.getElementById('admRoundSelect');
+      const tSel = document.getElementById('admTeamSelect');
+      if (!comp) { rSel.innerHTML = ''; tSel.innerHTML = ''; return; }
+
+      const maxRound = Math.max(comp.rounds || 3, comp.bracketColumns.length);
+      rSel.innerHTML = Array.from({ length: maxRound }, (_, i) => `<option value="${i + 1}">Round ${i + 1}</option>`).join('');
+      tSel.innerHTML = comp.teams.map(t => `<option value="${t.id}">${t.name} (${t.points} pts)</option>`).join('');
+    }
+
+    function renderAdminCompList() {
+      const wrap = document.getElementById('adminCompList');
+      if (!state.competitions.length) { wrap.innerHTML = '<p>No competitions yet.</p>'; return; }
+      wrap.innerHTML = state.competitions.map(c => `
+        <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E7EB;padding:8px 0;">
+          <div><strong>${c.name}</strong> <span class="pill">${c.type}</span></div>
+          <button class="danger" onclick="deleteCompetition('${c.id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function renderDisplayView(compId) {
+      const comp = state.competitions.find(c => c.id === compId);
+      const summary = document.getElementById('compSummary');
+      const container = document.getElementById('viewContainer');
       if (!comp) {
-        document.getElementById('compMeta').textContent = 'No active competition';
-        document.getElementById('crosstableContainer').innerHTML = '<p>Create a competition in Admin mode.</p>';
+        summary.innerHTML = '<p>No active competitions. Switch to Admin to create one.</p>';
+        container.innerHTML = '';
         return;
       }
 
-      document.getElementById('compMeta').textContent = `${comp.type} • Round ${comp.rounds}`;
-      document.getElementById('lockRefEditsCheckbox').checked = !!comp.lockRefereeEdits;
-      document.getElementById('refShuffleBtn').classList.toggle('hidden', comp.type !== 'LADDER');
+      summary.innerHTML = `<span class="pill">${comp.type.toUpperCase()}</span> Teams: <strong>${comp.teams.length}</strong>`;
 
-      // Referee dropdowns (no current points shown)
-      const refRoundSel = document.getElementById('refRoundSelect');
-      refRoundSel.innerHTML = Array.from({ length: comp.rounds }, (_, i) =>
-        `<option value="${i + 1}">Round ${i + 1}</option>`
-      ).join('');
-      populateRefTeams();
-
-      renderCrossTable(comp);
-      renderPoolDraw(comp);
-      renderBracket(comp);
-    }
-
-    function populateRefTeams() {
-      const comp = getCurrentComp();
-      if (!comp) return;
-      const sel = document.getElementById('refTeamSelect');
-      sel.innerHTML = comp.teams
-        .filter(t => t.name !== 'REST' && !t.defaulted && !t.eliminated)
-        .map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`)
-        .join('');
-    }
-
-    async function submitPoints(actor) {
-      const comp = getCurrentComp();
-      if (!comp) return;
-      const round = Number(document.getElementById('refRoundSelect').value);
-      const teamName = document.getElementById('refTeamSelect').value;
-      const pts = Number(document.getElementById('refPointsInput').value) || 0;
-      const status = document.getElementById('refStatusSelect').value;
-
-      const team = comp.teams.find(t => t.name === teamName);
-      if (!team) return;
-
-      if (actor === 'referee' && comp.lockRefereeEdits && team.lockedByRef[round]) {
-        alert('Editing is locked for this round. An Admin must update it.');
-        return;
-      }
-
-      team.scores[round] = status === 'D' ? 'D' : pts;
-      if (actor === 'referee' && comp.lockRefereeEdits) {
-        team.lockedByRef[round] = true;
-      }
-
-      if (status === 'D') {
-        team.defaulted = true;
-        team.eliminated = true;
-        document.getElementById('dqModalText').textContent =
-          `${team.name} has been marked Defaulted/Disqualified (D) and removed from future rounds.`;
-        document.getElementById('dqModal').classList.add('open');
-      } else {
-        team.points += pts;
-        if (comp.type === 'LADDER') team.wins += 1;
-      }
-
-      recalculateNextRound(comp, round);
-      await apiCall({ action: 'upsert', competition: comp });
-      await refreshCompetitions();
-    }
-
-    function recalculateNextRound(comp, round) {
-      const active = comp.teams.filter(t => t.name !== 'REST' && !t.defaulted && !t.eliminated);
-      if (comp.type === 'LADDER') return;
-
-      // Pair teams with closest points
-      const sorted = [...active].sort((a, b) => b.points - a.points);
-      if (sorted.length % 2 === 1) sorted.push({ name: 'REST', points: -999 });
-
-      const nextRound = round + 1;
-      comp.rounds = Math.max(comp.rounds, nextRound);
-      comp.matches[nextRound - 1] = buildRoundMatches(sorted.map(t => t.name), nextRound, comp.type);
-    }
-
-    async function shuffleLadder() {
-      const comp = getCurrentComp();
-      if (!comp || comp.type !== 'LADDER') return;
-      const eligible = comp.teams.filter(t => Object.keys(t.scores).length > 0 || t.defaulted);
-      const others = comp.teams.filter(t => !eligible.includes(t));
-      eligible.sort((a, b) => {
-        if (a.defaulted && !b.defaulted) return 1;
-        if (!a.defaulted && b.defaulted) return -1;
-        return b.points - a.points;
-      });
-      comp.teams = [...eligible, ...others].map((t, i) => ({ ...t, rank: i + 1 }));
-      await apiCall({ action: 'upsert', competition: comp });
-      await refreshCompetitions();
-    }
-
-    function renderCrossTable(comp) {
-      const rounds = Array.from({ length: comp.rounds }, (_, i) => i + 1);
-      if (comp.type === 'LADDER') {
-        const rows = comp.teams.map((t, idx) => `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(t.name)} ${t.defaulted ? '<span class="badge dq">D</span>' : ''}</td>
-            <td>${t.wins}</td>
-            <td>${t.draws}</td>
-            <td>${t.losses}</td>
-            <td>${t.points}</td>
-          </tr>
-        `).join('');
-        document.getElementById('crosstableContainer').innerHTML = `
-          <table>
-            <thead><tr><th>Rank</th><th>Team</th><th>W</th><th>D</th><th>L</th><th>Points</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>`;
-        return;
-      }
-
-      const thRounds = rounds.map(r => `<th>R${r}</th>`).join('');
-      const rows = comp.teams.map(t => `
-        <tr>
-          <td>${escapeHtml(t.name)} ${t.defaulted ? '<span class="badge dq">D</span>' : ''}</td>
-          ${rounds.map(r => `<td>${t.scores[r] ?? '-'}</td>`).join('')}
-          <td><strong>${t.points}</strong></td>
-        </tr>
-      `).join('');
-      document.getElementById('crosstableContainer').innerHTML = `
-        <table>
-          <thead><tr><th>Team</th>${thRounds}<th>Total</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>`;
-    }
-
-    function renderPoolDraw(comp) {
-      const container = document.getElementById('pooldrawContainer');
-      const poolSize = 4;
-      const pools = [];
-      for (let i = 0; i < comp.teams.length; i += poolSize) {
-        pools.push(comp.teams.slice(i, i + poolSize));
-      }
-      container.innerHTML = `<div class="grid">` + pools.map((p, idx) => `
-        <div class="card" style="margin:0;">
-          <h4>Pool ${String.fromCharCode(65 + idx)}</h4>
-          <ul>${p.map(t => `<li>${escapeHtml(t.name)} ${t.defaulted ? '(D)' : ''}</li>`).join('')}</ul>
-        </div>
-      `).join('') + `</div>`;
-    }
-
-    function renderBracket(comp) {
-      const canvas = document.getElementById('bracketCanvas');
-      const visibleCols = [];
-      for (let r = 0; r < comp.matches.length; r++) {
-        const roundMatches = comp.matches[r] || [];
-        visibleCols.push({ round: r + 1, matches: roundMatches });
-        const allDone = roundMatches.length > 0 && roundMatches.every(m => m.done);
-        if (!allDone) break; // Hide future columns until prior round completes
-      }
-
-      canvas.innerHTML = visibleCols.map(col => `
-        <div class="round-col">
-          <h4>Round ${col.round}</h4>
-          ${col.matches.map(m => `
-            <div class="match-box">
-              <div class="team"><span>${escapeHtml(m.home)}</span><span>${m.homePts ?? '-'}</span></div>
-              <div class="team"><span>${escapeHtml(m.away)}</span><span>${m.awayPts ?? '-'}</span></div>
+      if (currentView === 'crosstable') {
+        const rounds = Math.max(comp.rounds || 3, comp.bracketColumns.length);
+        let html = '<div class="table-wrap"><table><thead><tr><th>Team</th>';
+        for (let r = 1; r <= rounds; r++) html += `<th>R${r}</th>`;
+        html += '<th>Status</th></tr></thead><tbody>';
+        comp.teams.forEach(t => {
+          html += `<tr><td><strong>${t.name}</strong></td>`;
+          for (let r = 1; r <= rounds; r++) {
+            const sc = comp.scores[`${r}__${t.id}`];
+            const val = sc ? (sc.defaulted ? 'D' : sc.points) : '-';
+            html += `<td>${val}</td>`;
+          }
+          html += `<td>${t.defaulted ? '<span class="pill defaulted">D</span>' : 'Active'}</td></tr>`;
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+      } else if (currentView === 'pooldraw') {
+        if (!comp.pools.length) {
+          container.innerHTML = '<p>Pool draw applies to Pool Play competitions.</p>';
+          return;
+        }
+        container.innerHTML = '<div class="pool-grid">' + comp.pools.map((ids, i) => `
+          <div class="pool-card">
+            <h4>Pool ${String.fromCharCode(65 + i)}</h4>
+            <ul>${ids.map(id => {
+              const t = comp.teams.find(x => x.id === id);
+              return `<li>${t ? t.name : id} ${t && t.defaulted ? '(D)' : ''}</li>`;
+            }).join('')}</ul>
+          </div>
+        `).join('') + '</div>';
+      } else if (currentView === 'bracket') {
+        container.innerHTML = `
+          <div class="viewport" id="bracketViewport">
+            <div class="zoom-controls">
+              <button onclick="adjustZoom(0.2)">+</button>
+              <button onclick="adjustZoom(-0.2)">-</button>
+              <button class="secondary" onclick="resetZoom()">Reset</button>
             </div>
-          `).join('')}
-        </div>
-      `).join('');
+            <div class="canvas" id="bracketCanvas">
+              ${comp.bracketColumns.map((col, idx) => `
+                <div class="round-col">
+                  <h4>Round ${idx + 1}</h4>
+                  ${col.map(m => `<div class="match-box"><div>${m.a}</div><div>vs</div><div>${m.b}</div></div>`).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        bindPanZoom();
+      } else if (currentView === 'ladder') {
+        const sorted = [...comp.teams].sort((a, b) => b.points - a.points || a.rank - b.rank);
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Team</th><th>Wins</th><th>Draws</th><th>Losses</th><th>Points</th></tr></thead>
+              <tbody>
+                ${sorted.map((t, i) => `
+                  <tr>
+                    <td>${i + 1}</td>
+                    <td>${t.name} ${t.defaulted ? '<span class="pill defaulted">D</span>' : ''}</td>
+                    <td>${t.wins}</td>
+                    <td>${t.draws}</td>
+                    <td>${t.losses}</td>
+                    <td><strong>${t.points}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
     }
 
-    function initBracketPanZoom() {
+    function applyTransform() {
+      const c = document.getElementById('bracketCanvas');
+      if (c) c.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    }
+    function adjustZoom(d) { zoom = Math.min(2.5, Math.max(0.5, zoom + d)); applyTransform(); }
+    function resetZoom() { zoom = 1; panX = 0; panY = 0; applyTransform(); }
+    function bindPanZoom() {
       const vp = document.getElementById('bracketViewport');
-      vp.addEventListener('pointerdown', e => {
-        state.bracket.dragging = true;
-        state.bracket.startX = e.clientX - state.bracket.x;
-        state.bracket.startY = e.clientY - state.bracket.y;
-      });
-      window.addEventListener('pointermove', e => {
-        if (!state.bracket.dragging) return;
-        state.bracket.x = e.clientX - state.bracket.startX;
-        state.bracket.y = e.clientY - state.bracket.startY;
-        applyBracketTransform();
-      });
-      window.addEventListener('pointerup', () => state.bracket.dragging = false);
-    }
-    function zoomBracket(delta) {
-      state.bracket.scale = Math.max(0.4, Math.min(2.5, state.bracket.scale + delta));
-      applyBracketTransform();
-    }
-    function resetBracketView() {
-      state.bracket = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0 };
-      applyBracketTransform();
-    }
-    function applyBracketTransform() {
-      const { x, y, scale } = state.bracket;
-      document.getElementById('bracketCanvas').style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-    }
-
-    async function toggleLockRefEdits(locked) {
-      const comp = getCurrentComp();
-      if (!comp) return;
-      comp.lockRefereeEdits = locked;
-      await apiCall({ action: 'upsert', competition: comp });
-    }
-
-    function openDeleteModal() {
-      if (getCurrentComp()) document.getElementById('deleteModal').classList.add('open');
-    }
-    async function confirmDeleteCompetition() {
-      const comp = getCurrentComp();
-      if (!comp) return;
-      await apiCall({ action: 'delete', id: comp.id });
-      closeModal('deleteModal');
-      state.selectedId = null;
-      await refreshCompetitions();
-    }
-
-    async function updatePasswords() {
-      const refCode = document.getElementById('newRefCode').value.trim();
-      const adminCode = document.getElementById('newAdminCode').value.trim();
-      const next = {
-        referee: refCode || state.passwords.referee,
-        admin: adminCode || state.passwords.admin
+      if (!vp) return;
+      vp.onpointerdown = e => { dragging = true; startX = e.clientX - panX; startY = e.clientY - panY; };
+      window.onpointerup = () => dragging = false;
+      vp.onpointermove = e => {
+        if (!dragging) return;
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        applyTransform();
       };
-      await apiCall({ action: 'savePasswords', passwords: next });
-      state.passwords = next;
-      alert('Passwords updated.');
+      applyTransform();
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
-      }[m]));
-    }
+    renderAll();
   </script>
 </body>
 </html>
