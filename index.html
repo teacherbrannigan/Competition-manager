@@ -10,8 +10,10 @@
       --maroon-dark: #3E0914;
       --gold: #D4AF37;
       --gold-soft: #F5E7B2;
-      --grey-bg: #F3F4F6;
-      --grey-border: #CBD5E1;
+      --bg-display: #F3F4F6;
+      --bg-referee: #CBD5E1;
+      --bg-admin: #F4E29C;
+      --grey-border: #94A3B8;
       --grey-text: #4B5563;
       --ink: #111827;
       --danger: #991B1B;
@@ -20,9 +22,13 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--grey-bg);
+      background: var(--bg-display);
       color: var(--ink);
+      transition: background-color 0.2s ease;
     }
+    body.role-referee { background: var(--bg-referee); }
+    body.role-admin { background: var(--bg-admin); }
+
     header {
       background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
       color: #fff;
@@ -43,7 +49,7 @@
     .brand h1 { margin: 0; font-size: 1.1rem; letter-spacing: .02em; }
     .brand small { color: var(--gold-soft); display: block; }
     nav { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, select, input {
+    button, select, input, textarea {
       font: inherit;
       border-radius: 8px;
       border: 1px solid var(--grey-border);
@@ -68,7 +74,7 @@
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
     }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
@@ -118,7 +124,7 @@
     }
   </style>
 </head>
-<body>
+<body class="role-display">
 <header>
   <div class="brand">
     <div class="crest">PI</div>
@@ -147,13 +153,13 @@
         <button onclick="setView('crosstab')">Cross Table</button>
         <button onclick="setView('pools')">Pool Draw</button>
         <button onclick="setView('bracket')">Zoomable Bracket</button>
-        <button onclick="syncFromBackend()">Sync Sheets</button>
+        <button onclick="refreshFromBackend()">Refresh</button>
       </div>
     </div>
     <div id="syncStatus" class="status-bar">Ready.</div>
   </section>
 
-  <!-- AUTH MODAL / PANEL -->
+  <!-- AUTH PANEL -->
   <section id="authPanel" class="card hidden">
     <h3 id="authTitle" style="margin-top:0; color:var(--maroon);">Enter Access Code</h3>
     <div class="row">
@@ -269,7 +275,7 @@
 
     <div style="margin-top:14px;">
       <label><strong>Apps Script Web App URL:</strong>
-        <input id="apiUrlInput" style="width:min(520px, 100%);"https://script.google.com/macros/s/AKfycbyPdIi64g6gQtXvljYZlte6FLvEqlOWMHMXc2R-CNbXtInyqBL6aiT6h-dcO66zsQWO6Q/exec" />
+        <input id="apiUrlInput" style="width:min(520px, 100%);" placeholder="https://script.google.com/macros/s/.../exec" />
       </label>
       <button onclick="saveApiUrl()">Save URL</button>
     </div>
@@ -310,25 +316,25 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  async function syncFromBackend() {
+  async function refreshFromBackend() {
     const url = getApiUrl();
     if (!url) {
-      setStatus('Using local storage (add Apps Script URL in Admin to sync Google Sheets).');
+      setStatus('Refreshed local storage (add Apps Script URL in Admin to sync Google Sheets).');
       renderAll();
       return;
     }
     try {
-      setStatus('Syncing with Google Sheets...');
+      setStatus('Refreshing from Google Sheets...');
       const res = await fetch(url);
       const data = await res.json();
       if (data.ok) {
         state.settings = data.settings || state.settings;
         state.competitions = data.competitions || [];
         saveLocal();
-        setStatus('Synced with Google Sheets.');
+        setStatus('Refreshed from Google Sheets.');
       }
     } catch (e) {
-      setStatus('Sync failed; showing local cache.');
+      setStatus('Refresh failed; showing local cache.');
     }
     renderAll();
   }
@@ -357,6 +363,7 @@
 
   function switchRole(nextRole) {
     role = nextRole;
+    document.body.className = 'role-' + role;
     ['display', 'referee', 'admin'].forEach(r => {
       document.getElementById('nav-' + r).classList.toggle('active-tab', r === role);
     });
@@ -425,7 +432,7 @@
       ladderStyle: document.getElementById('ladderStyle').value,
       lockRefereeAfterEntry: false,
       roundsCount: type === 'swiss' ? Math.max(1, Number(document.getElementById('swissRounds').value) || 4) : 3,
-      scores: {}, // key: `${round}|${team}` -> { points, defaulted, lockedByRef }
+      scores: {},
       eliminated: [],
       ladderOrder: [...teams],
       bracketRounds: buildInitialBracket(teams, type)
@@ -449,11 +456,14 @@
   }
 
   function deleteSelectedCompetition() {
-    if (!selectedId) return;
-    state.competitions = state.competitions.filter(c => c.id !== selectedId);
-    const delId = selectedId;
+    const c = currentComp();
+    if (!c) return;
+    const confirmed = confirm(`Are you sure you want to delete "${c.name}"? This cannot be undone.`);
+    if (!confirmed) return;
+
+    state.competitions = state.competitions.filter(item => item.id !== c.id);
     selectedId = state.competitions[0]?.id || null;
-    pushDelete(delId);
+    pushDelete(c.id);
     renderAll();
   }
 
@@ -519,6 +529,10 @@
     pushCompetition(c);
     if (!isAdmin) document.getElementById('refMsg').textContent = `Confirmed entry for ${team} in Round ${round}.`;
     renderAll();
+
+    if (defaulted) {
+      alert(`Warning: ${team} has been recorded as DEFAULTED (D) in Round ${round} and removed from future rounds.`);
+    }
   }
 
   function shuffleLadder() {
@@ -530,7 +544,6 @@
         .map(([, v]) => v).pop();
       return { team, points: latest?.points ?? 0, defaulted: !!latest?.defaulted };
     });
-    // Defaulted teams drop to the bottom; submitted teams sort by points descending
     entries.sort((a, b) => {
       if (a.defaulted !== b.defaulted) return a.defaulted ? 1 : -1;
       return b.points - a.points;
@@ -545,11 +558,10 @@
     const totals = active.map(t => ({
       team: t,
       pts: Object.entries(c.scores)
-        .filter(([k, v]) => k.startsWith(round + '|') || (!v.defaulted && k.endsWith('|' + t)))
-        .reduce((sum, [, v]) => sum + (v.defaulted ? 0 : v.points), 0)
+        .filter(([k, v]) => !v.defaulted && k.endsWith('|' + t))
+        .reduce((sum, [, v]) => sum + v.points, 0)
     })).sort((a, b) => b.pts - a.pts);
 
-    // Build next bracket column only if current column has all games resolved
     const colIdx = round - 1;
     const col = c.bracketRounds[colIdx];
     if (col && c.type !== 'ladder') {
@@ -573,198 +585,18 @@
       }
     }
 
-    // Swiss / close-point pairing hint stored for display
     c.nextPairings = [];
     for (let i = 0; i < totals.length; i += 2) {
       c.nextPairings.push([totals[i]?.team, totals[i + 1]?.team || 'BYE']);
     }
   }
 
-  function setView(v) {
-    currentView = v;
-    ['crosstab', 'pools', 'bracket'].forEach(id => {
-      document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
-    });
-    renderViews();
-  }
-
-  function renderAll() {
-    const sel = document.getElementById('compSelect');
-    sel.innerHTML = state.competitions.map(c =>
-      `<option value="${c.id}" ${c.id === currentComp()?.id ? 'selected' : ''}>${c.name}</option>`
-    ).join('');
-
-    const c = currentComp();
-    document.getElementById('compMeta').textContent = c
-      ? `${c.type.toUpperCase()} • ${c.teams.length} teams`
-      : 'No competitions';
-
-    document.getElementById('apiUrlInput').value = getApiUrl();
-    document.getElementById('cfgRefCode').value = state.settings.refereeCode;
-    document.getElementById('cfgAdmCode').value = state.settings.adminCode;
-
-    if (c) {
-      document.getElementById('adminLockRef').checked = !!c.lockRefereeAfterEntry;
-      document.getElementById('refShuffleBtn').classList.toggle('hidden', c.type !== 'ladder');
-
-      const rounds = Array.from({ length: c.roundsCount || 3 }, (_, i) => i + 1);
-      const roundOpts = rounds.map(r => `<option value="${r}">Round ${r}</option>`).join('');
-      const teamOpts = c.teams.map(t => `<option value="${t}">${t}</option>`).join('');
-
-      document.getElementById('refRound').innerHTML = roundOpts;
-      document.getElementById('admRound').innerHTML = roundOpts;
-      document.getElementById('refTeam').innerHTML = teamOpts;
-      document.getElementById('admTeam').innerHTML = teamOpts;
-    }
-
-    renderViews();
-  }
-
-  function renderViews() {
-    const c = currentComp();
-    if (!c) {
-      document.getElementById('view-crosstab').innerHTML = '<p>Create a competition in Admin mode to begin.</p>';
-      return;
-    }
-    renderCrossTable(c);
-    renderPools(c);
-    renderBracket(c);
-  }
-
-  function renderCrossTable(c) {
+  function getLadderStats(c, team) {
     const rounds = Array.from({ length: c.roundsCount || 3 }, (_, i) => i + 1);
-    let html = '<div class="table-wrap"><table><thead><tr><th>Team</th>';
-    rounds.forEach(r => html += `<th>R${r}</th>`);
-    if (role === 'admin') html += '<th>Total</th>';
-    html += '<th>Status</th></tr></thead><tbody>';
+    let wins = 0, draws = 0, losses = 0, points = 0;
 
-    const order = c.type === 'ladder' ? c.ladderOrder : c.teams;
-    order.forEach(team => {
-      const isDef = c.eliminated.includes(team);
-      let total = 0;
-      html += `<tr><td class="team-cell">${team}</td>`;
-      rounds.forEach(r => {
-        const entry = c.scores[`${r}|${team}`];
-        if (!entry) {
-          html += '<td>—</td>';
-        } else if (entry.defaulted) {
-          html += '<td><span class="pill def">D</span></td>';
-        } else {
-          total += entry.points;
-          html += `<td>${entry.points}</td>`;
-        }
-      });
-      if (role === 'admin') html += `<td><strong>${total}</strong></td>`;
-      html += `<td>${isDef ? '<span class="pill def">Defaulted</span>' : '<span class="pill grey">Active</span>'}</td></tr>`;
-    });
-    html += '</tbody></table></div>';
-    document.getElementById('view-crosstab').innerHTML = html;
-  }
-
-  function renderPools(c) {
-    const el = document.getElementById('view-pools');
-    if (c.type === 'ladder') {
-      if (c.ladderStyle === 'pyramid') {
-        let idx = 0, tier = 1, html = '';
-        while (idx < c.ladderOrder.length) {
-          html += '<div class="pyramid-tier">';
-          for (let i = 0; i < tier && idx < c.ladderOrder.length; i++, idx++) {
-            html += `<div class="pyramid-node">${idx + 1}. ${c.ladderOrder[idx]}</div>`;
-          }
-          html += '</div>';
-          tier++;
-        }
-        el.innerHTML = html;
-      } else {
-        el.innerHTML = '<ol>' + c.ladderOrder.map(t => `<li><strong>${t}</strong></li>`).join('') + '</ol>';
-      }
-      return;
-    }
-    if (c.type === 'pool' && c.pools?.length) {
-      el.innerHTML = '<div class="grid-2">' + c.pools.map((p, i) =>
-        `<div class="card"><h4>Pool ${i + 1} (${c.finalsMode === 'tiered' ? 'Tiered Finals' : 'Semi & Final'})</h4><ul>${p.map(t => `<li>${t}</li>`).join('')}</ul></div>`
-      ).join('') + '</div>';
-      return;
-    }
-    const pairs = c.nextPairings || [];
-    el.innerHTML = '<h4>Next Close-Points Pairings</h4><ul>' +
-      pairs.map(([a, b]) => `<li><strong>${a}</strong> vs <strong>${b}</strong></li>`).join('') + '</ul>';
-  }
-
-  function renderBracket(c) {
-    const canvas = document.getElementById('bracketCanvas');
-    if (!c.bracketRounds?.length) {
-      canvas.innerHTML = '<div class="match-box">Bracket view applies to Pool Play & Single Elimination.</div>';
-      return;
-    }
-    canvas.innerHTML = c.bracketRounds.map((col, idx) => {
-      const label = idx === c.bracketRounds.length - 1 && c.type === 'pool'
-        ? (c.finalsMode === 'tiered' ? 'Tiered Final' : 'Final / Semi')
-        : `Round ${idx + 1}`;
-      return `<div class="bracket-col"><h4>${label}</h4>` +
-        col.map(m => `<div class="match-box"><div>${m.a}</div><div>vs</div><div>${m.b}</div></div>`).join('') +
-        '</div>';
-    }).join('');
-    applyTransform();
-  }
-
-  function zoomBracket(delta) {
-    scale = Math.max(0.5, Math.min(2.2, scale + delta));
-    applyTransform();
-  }
-  function resetBracket() {
-    scale = 1; panX = 0; panY = 0;
-    applyTransform();
-  }
-  function applyTransform() {
-    document.getElementById('bracketCanvas').style.transform =
-      `translate(${panX}px, ${panY}px) scale(${scale})`;
-  }
-
-  const stage = document.getElementById('bracketStage');
-  stage.addEventListener('pointerdown', e => {
-    dragging = true;
-    dragStart = { x: e.clientX - panX, y: e.clientY - panY };
-  });
-  window.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    panX = e.clientX - dragStart.x;
-    panY = e.clientY - dragStart.y;
-    applyTransform();
-  });
-  window.addEventListener('pointerup', () => dragging = false);
-
-  // Seed a demo competition on first load so Display is immediately usable
-  loadLocal();
-  if (!state.competitions.length) {
-    state.competitions.push({
-      id: 'demo_pool',
-      name: 'Yr 7 Netball Pool Play',
-      type: 'pool',
-      teams: ['Tui', 'Kereru', 'Pukeko', 'Ruru', 'Kea', 'Kiwi', 'Weka', 'Kaka'],
-      pools: [
-        ['Tui', 'Pukeko', 'Kea', 'Weka'],
-        ['Kereru', 'Ruru', 'Kiwi', 'Kaka']
-      ],
-      finalsMode: 'finals',
-      ladderOrder: ['Tui', 'Kereru', 'Pukeko', 'Ruru', 'Kea', 'Kiwi', 'Weka', 'Kaka'],
-      roundsCount: 2,
-      scores: {},
-      eliminated: [],
-      lockRefereeAfterEntry: false,
-      bracketRounds: [
-        [
-          { a: 'Tui', b: 'Kereru' },
-          { a: 'Pukeko', b: 'Ruru' },
-          { a: 'Kea', b: 'Kiwi' },
-          { a: 'Weka', b: 'Kaka' }
-        ]
-      ]
-    });
-    saveLocal();
-  }
-  selectedId = state.competitions[0].id;
-  syncFromBackend();
-</script>
-</body>
-</html>
+    rounds.forEach(r => {
+      const entry = c.scores[`${r}|${team}`];
+      if (!entry) return;
+      if (entry.defaulted) {
+        losses +=
