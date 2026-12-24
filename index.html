@@ -3,798 +3,1181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Papatoetoe Intermediate — Competition Hub</title>
+  <title>Papatoetoe Intermediate — Competition Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            piMaroon: '#5b0e1e',
+            piMaroonDark: '#3f0713',
+            piGold: '#eab308',
+            piGoldLight: '#fde047',
+            piGrey: '#64748b'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --maroon: #5C0F24;
-      --maroon-dark: #3F0918;
-      --gold: #EAB308;
-      --gold-soft: #FEF08A;
-      --grey: #6B7280;
-      --bg-display: #F3F4F6;
-      --bg-referee: #D1D5DB;
-      --bg-admin: #FDE047;
-      --card: #FFFFFF;
-      --text: #111827;
-      --border: #9CA3AF;
-    }
-
-    * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg-display);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background-color 0.25s ease;
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    body.mode-referee { background: var(--bg-referee); }
-    body.mode-admin { background: var(--bg-admin); }
-
-    header {
-      background: var(--maroon);
-      color: #fff;
-      border-bottom: 4px solid var(--gold);
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    body.mode-observer {
+      background-color: #3f0713;
+      color: #f8fafc;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    body.mode-referee {
+      background-color: #cbd5e1;
+      color: #0f172a;
     }
-    .brand-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      background: var(--gold);
-      color: var(--maroon-dark);
-      font-weight: 900;
-      display: grid;
-      place-items: center;
+    body.mode-admin {
+      background-color: #facc15;
+      color: #1e1b18;
     }
-    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; }
-    .brand small { color: var(--gold-soft); display: block; font-size: 0.75rem; }
-
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, select, input {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      background: var(--maroon-dark);
-      color: #fff;
-      border-color: var(--gold);
-    }
-    button:hover { filter: brightness(1.08); }
-    button.secondary { background: #E5E7EB; color: #111827; border-color: #6B7280; }
-    button.gold { background: var(--gold); color: var(--maroon-dark); border-color: var(--maroon); }
-    button.danger { background: #991B1B; color: #fff; border-color: #FCA5A5; }
-
-    main {
-      max-width: 1200px;
-      margin: 16px auto;
-      padding: 0 14px 40px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 2px solid var(--maroon);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-    }
-
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: var(--maroon);
-      color: var(--gold);
-    }
-    .pill.defaulted { background: #7F1D1D; color: #FECACA; }
-
-    /* Views */
-    .view-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { border: 1px solid #CBD5E1; padding: 8px; text-align: center; }
-    th { background: var(--maroon); color: var(--gold); }
-
-    /* Zoomable Bracket */
-    .viewport {
-      position: relative;
-      height: 430px;
+    .bracket-viewport {
       overflow: hidden;
-      border: 2px solid var(--maroon);
-      border-radius: 10px;
-      background: #F9FAFB;
+      position: relative;
       touch-action: none;
+      cursor: grab;
     }
-    .zoom-controls {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 5;
-      display: flex;
-      gap: 6px;
+    .bracket-viewport:active {
+      cursor: grabbing;
     }
-    .canvas {
+    .bracket-canvas {
       transform-origin: 0 0;
-      display: flex;
-      gap: 28px;
-      padding: 24px;
-      min-width: max-content;
-    }
-    .round-col {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      gap: 14px;
-      min-width: 210px;
-    }
-    .round-col h4 {
-      margin: 0 0 6px;
-      text-align: center;
-      color: var(--maroon);
-      border-bottom: 2px solid var(--gold);
-      padding-bottom: 4px;
-    }
-    .match-box {
-      background: #fff;
-      border: 2px solid var(--maroon);
-      border-left: 6px solid var(--gold);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.85rem;
-    }
-
-    .pool-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-    .pool-card {
-      border: 1px solid var(--maroon);
-      border-radius: 8px;
-      padding: 10px;
-      background: #FFFDF7;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: var(--maroon);
-      color: var(--gold);
-      border: 2px solid var(--gold);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      z-index: 50;
-      display: none;
+      transition: transform 0.08s ease-out;
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <div class="brand-badge">PI</div>
-      <div>
-        <h1>Papatoetoe Intermediate</h1>
-        <small id="modeLabel">Display Mode — Active Competitions</small>
+<body class="mode-observer min-h-screen overflow-x-hidden">
+  <!-- Top Header & Role Switcher -->
+  <header id="appHeader" class="sticky top-0 z-30 border-b-2 border-piGold bg-piMaroon text-white shadow-lg">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-piGold bg-piMaroonDark text-lg font-extrabold text-piGold shadow">
+          PI
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight sm:text-xl">Papatoetoe Intermediate</h1>
+          <p class="text-xs text-amber-200/90">Competition Management System</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnModeObserver" onclick="requestMode('observer')" class="rounded-lg border border-piGold/70 bg-piMaroonDark px-3 py-2 text-xs font-bold text-piGold transition hover:bg-piGold hover:text-piMaroonDark sm:text-sm">
+          Display
+        </button>
+        <button id="btnModeReferee" onclick="requestMode('referee')" class="rounded-lg border border-slate-300/60 bg-slate-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-slate-600 sm:text-sm">
+          Referee
+        </button>
+        <button id="btnModeAdmin" onclick="requestMode('admin')" class="rounded-lg border border-amber-300 bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-400 sm:text-sm">
+          Admin
+        </button>
+        <button id="btnRefresh" onclick="refreshFromStorage()" class="rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20 sm:text-sm">
+          Refresh
+        </button>
       </div>
     </div>
-    <nav>
-      <button onclick="switchMode('display')">Display</button>
-      <button onclick="openAuth('referee')">Referee</button>
-      <button class="gold" onclick="openAuth('admin')">Admin</button>
-      <button class="secondary" onclick="refreshFromSheet()">Refresh</button>
-    </nav>
   </header>
 
-  <main>
-    <!-- AUTH MODAL CARD -->
-    <div id="authCard" class="card" style="display:none;">
-      <h3 id="authTitle">Enter PIN</h3>
-      <div class="row">
-        <input id="pinInput" type="password" placeholder="Enter PIN" inputmode="numeric" />
-        <button class="gold" onclick="submitAuth()">Unlock</button>
-        <button class="secondary" onclick="closeAuth()">Cancel</button>
+  <!-- Toast / Alert Banner -->
+  <div id="toastContainer" class="pointer-events-none fixed right-4 top-20 z-50 flex max-w-sm flex-col gap-2"></div>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6">
+    <!-- Active Mode Banner -->
+    <section id="modeBanner" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-piGold/70 bg-white/95 p-4 text-slate-900 shadow-md">
+      <div class="flex items-center gap-3">
+        <span id="modeBadge" class="rounded-lg bg-piMaroon px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-piGold">
+          Display Mode
+        </span>
+        <span id="modeDescription" class="text-sm font-medium text-slate-700">
+          Viewing active competitions in read-only observer mode.
+        </span>
       </div>
-    </div>
-
-    <!-- DISPLAY MODE -->
-    <section id="displaySection">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <h2 style="margin:0;color:var(--maroon);">Active Competitions</h2>
-          <select id="activeCompSelect" onchange="selectComp(this.value)"></select>
-        </div>
-        <div id="compSummary" style="margin-top:8px;"></div>
-
-        <div class="view-tabs">
-          <button onclick="setView('crosstable')">Cross Table</button>
-          <button onclick="setView('pooldraw')">Pool Draw</button>
-          <button onclick="setView('bracket')">Zoomable Bracket</button>
-          <button onclick="setView('ladder')">Ladder</button>
-        </div>
-
-        <div id="viewContainer"></div>
+      <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+        <span id="storageStatus" class="rounded-full bg-slate-200 px-3 py-1">Local State</span>
+        <button id="btnLockIndicator" class="hidden rounded-full bg-amber-100 px-3 py-1 text-amber-900"></button>
       </div>
     </section>
 
-    <!-- REFEREE MODE -->
-    <section id="refereeSection" style="display:none;">
-      <div class="card">
-        <h2 style="margin-top:0;color:var(--maroon);">Referee Scoring</h2>
-        <div class="grid-2">
-          <div>
-            <label>Competition</label><br/>
-            <select id="refCompSelect" style="width:100%;" onchange="renderRefereeForm()"></select>
-          </div>
-          <div>
-            <label>Round</label><br/>
-            <select id="refRoundSelect" style="width:100%;"></select>
-          </div>
-          <div>
-            <label>Team (current points hidden)</label><br/>
-            <select id="refTeamSelect" style="width:100%;"></select>
-          </div>
-          <div>
-            <label>Points</label><br/>
-            <input id="refPointsInput" type="number" step="1" placeholder="e.g. 3" style="width:100%;" />
-          </div>
+    <!-- Competition Selector & View Tabs -->
+    <section class="rounded-2xl border border-slate-300/80 bg-white p-4 text-slate-900 shadow-md sm:p-5">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex-1">
+          <label for="competitionSelect" class="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-500">
+            Active Competition
+          </label>
+          <select id="competitionSelect" onchange="selectCompetition(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-piMaroon focus:outline-none"></select>
         </div>
-        <div class="row" style="margin-top:12px;">
-          <label><input id="refDefaultCheckbox" type="checkbox" /> Default / Disqualified (D)</label>
-          <button class="gold" onclick="submitPoints('referee')">Confirm Points</button>
-          <button id="refShuffleBtn" class="secondary" style="display:none;" onclick="shuffleLadder()">Shuffle Ladder (Scored / D)</button>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="tabCrossTable" onclick="setViewTab('crosstable')" class="view-tab rounded-xl border px-4 py-2.5 text-sm font-bold transition">
+            Cross Table
+          </button>
+          <button id="tabPoolDraw" onclick="setViewTab('pooldraw')" class="view-tab rounded-xl border px-4 py-2.5 text-sm font-bold transition">
+            Pool Draw
+          </button>
+          <button id="tabBracket" onclick="setViewTab('bracket')" class="view-tab rounded-xl border px-4 py-2.5 text-sm font-bold transition">
+            Bracket Diagram
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- ADMIN MODE -->
-    <section id="adminSection" style="display:none;">
-      <div class="card">
-        <h2 style="margin-top:0;color:var(--maroon);">Admin Controls</h2>
-        <div class="grid-2">
-          <div>
-            <label>Google Apps Script Web App URL (Admin Only)</label><br/>
-            <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbz97ZLYnqVthQyS3mr7jF4Lwdr9N_HMYDj2Fe2xsdckbEj1NTk4UG4for1BmkXoMCoK7w/exec" />
-          </div>
-          <div>
-            <label><input id="lockRefCheckbox" type="checkbox" /> Lock referee edits once points are submitted (Admin override only)</label>
-          </div>
+    <!-- Role Workspace: Referee Scoring Panel -->
+    <section id="refereePanel" class="hidden rounded-2xl border-2 border-slate-500 bg-white p-5 text-slate-900 shadow-lg">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Referee Scoring Console</h2>
+          <p class="text-xs text-slate-600">Current team points are hidden in referee mode for blind scoring. Defaulting (D) removes the team from future rounds.</p>
         </div>
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
-            <label>Referee PIN</label><br/>
-            <input id="refPinInput" type="text" />
-          </div>
-          <div>
-            <label>Admin PIN</label><br/>
-            <input id="adminPinInput" type="text" />
-          </div>
+        <span id="refLockBadge" class="hidden rounded-lg bg-red-100 px-3 py-1 text-xs font-bold text-red-800">
+          Referee Edit Lock Active (Admin Only)
+        </span>
+      </div>
+
+      <form id="scoringForm" onsubmit="handleScoreSubmit(event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div>
+          <label for="scoreRound" class="mb-1 block text-xs font-bold uppercase text-slate-600">Round</label>
+          <select id="scoreRound" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
         </div>
-        <div class="row" style="margin-top:10px;">
-          <button class="gold" onclick="saveAdminSettings()">Save Settings</button>
+
+        <div>
+          <label for="scoreTeam" class="mb-1 block text-xs font-bold uppercase text-slate-600">Team</label>
+          <select id="scoreTeam" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
+        </div>
+
+        <div>
+          <label for="scoreOpponent" class="mb-1 block text-xs font-bold uppercase text-slate-600">Opponent (Optional)</label>
+          <select id="scoreOpponent" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium"></select>
+        </div>
+
+        <div>
+          <label for="scorePoints" class="mb-1 block text-xs font-bold uppercase text-slate-600">Points</label>
+          <input id="scorePoints" type="number" min="0" step="1" placeholder="e.g. 3" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium" />
+        </div>
+
+        <div class="flex flex-col justify-end gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-red-700">
+            <input id="scoreDefault" type="checkbox" class="h-4 w-4 rounded border-red-400 text-red-600" />
+            D (Default / Disqualified)
+          </label>
+          <button type="submit" class="rounded-xl bg-piMaroon px-4 py-2.5 text-sm font-bold text-piGold shadow transition hover:bg-piMaroonDark">
+            Confirm
+          </button>
+        </div>
+      </form>
+
+      <div id="ladderShuffleBar" class="mt-4 hidden flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-100 p-3">
+        <span class="text-xs font-semibold text-slate-700">
+          Ladder Shuffle: Reorders teams that have submitted points or defaults.
+        </span>
+        <button onclick="shuffleLadder()" class="rounded-lg bg-slate-800 px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-700">
+          Shuffle Ladder
+        </button>
+      </div>
+    </section>
+
+    <!-- Role Workspace: Admin Console -->
+    <section id="adminPanel" class="hidden space-y-5 rounded-2xl border-2 border-amber-600 bg-white p-5 text-slate-900 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Admin Control Centre</h2>
+          <p class="text-xs text-slate-600">Create/delete competitions, configure Apps Script storage URL, manage passcodes, and toggle referee lock.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openScriptModal()" class="rounded-xl border border-piMaroon bg-piMaroon/10 px-3.5 py-2 text-xs font-bold text-piMaroon hover:bg-piMaroon/20">
+            Apps Script Code
+          </button>
+          <button onclick="deleteSelectedCompetition()" class="rounded-xl bg-red-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-700">
+            Delete Competition
+          </button>
         </div>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top:0;color:var(--maroon);">Create New Competition</h3>
-        <div class="grid-2">
-          <div>
-            <label>Competition Name</label><br/>
-            <input id="newCompName" type="text" placeholder="e.g. Year 8 Futsal" style="width:100%;" />
-          </div>
-          <div>
-            <label>Format</label><br/>
-            <select id="newCompType" style="width:100%;" onchange="togglePoolOptions()">
-              <option value="pool">Pool Play (8+ teams)</option>
-              <option value="single">Single Elimination</option>
-              <option value="swiss">No Elimination (Swiss)</option>
-              <option value="ladder">Ladder</option>
-            </select>
-          </div>
-          <div id="poolFinalsWrap">
-            <label>Pool Finals Mode</label><br/>
-            <select id="poolFinalsMode" style="width:100%;">
-              <option value="finals_only">Just Finals (Semi & Final)</option>
-              <option value="tiered">Tiered Final Games</option>
-            </select>
-          </div>
-          <div>
-            <label>Swiss Rounds (if Swiss)</label><br/>
-            <input id="swissRounds" type="number" value="4" min="1" max="12" style="width:100%;" />
-          </div>
+      <!-- Create Competition Form -->
+      <form id="createCompForm" onsubmit="handleCreateCompetition(event)" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="newCompName" class="mb-1 block text-xs font-bold uppercase text-slate-600">Competition Name</label>
+          <input id="newCompName" required placeholder="e.g. Year 8 Netball" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm" />
         </div>
-        <div style="margin-top:10px;">
-          <label>Teams (one per line)</label><br/>
-          <textarea id="newCompTeams" rows="6" style="width:100%;border-radius:8px;padding:8px;" placeholder="Team A&#10;Team B&#10;Team C"></textarea>
+
+        <div>
+          <label for="newCompFormat" class="mb-1 block text-xs font-bold uppercase text-slate-600">Format</label>
+          <select id="newCompFormat" onchange="togglePoolOptions()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium">
+            <option value="pool">Pool Play (8+ teams)</option>
+            <option value="single">Single Elimination</option>
+            <option value="swiss">No Elimination (Swiss)</option>
+            <option value="ladder">Ladder</option>
+          </select>
         </div>
-        <div class="row" style="margin-top:10px;">
-          <button class="gold" onclick="createCompetition()">Create Competition</button>
+
+        <div id="poolFinalsOption">
+          <label for="newCompFinalsMode" class="mb-1 block text-xs font-bold uppercase text-slate-600">Pool Finals Style</label>
+          <select id="newCompFinalsMode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium">
+            <option value="standard">Standard Finals (Semi + Final)</option>
+            <option value="tiered">Tiered Final Games</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="newCompRounds" class="mb-1 block text-xs font-bold uppercase text-slate-600">Rounds (Swiss / Target)</label>
+          <input id="newCompRounds" type="number" min="2" max="10" value="4" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm" />
+        </div>
+
+        <div class="md:col-span-2 lg:col-span-3">
+          <label for="newCompTeams" class="mb-1 block text-xs font-bold uppercase text-slate-600">
+            Teams (comma or new-line separated; odd count auto-adds "Rest")
+          </label>
+          <textarea id="newCompTeams" rows="2" required placeholder="Team A, Team B, Team C, Team D, Team E, Team F, Team G, Team H" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="flex items-end">
+          <button type="submit" class="w-full rounded-xl bg-piMaroon px-4 py-3 text-sm font-bold text-piGold shadow transition hover:bg-piMaroonDark">
+            Create Competition
+          </button>
+        </div>
+      </form>
+
+      <!-- Admin Settings: URL, Passcodes, Lock -->
+      <div class="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 md:grid-cols-4">
+        <div class="md:col-span-2">
+          <label for="appsScriptUrl" class="mb-1 block text-xs font-bold uppercase text-slate-600">Google Apps Script Web App URL (Admin Only)</label>
+          <input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="refPassInput" class="mb-1 block text-xs font-bold uppercase text-slate-600">Referee Passcode</label>
+          <input id="refPassInput" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="adminPassInput" class="mb-1 block text-xs font-bold uppercase text-slate-600">Admin Passcode</label>
+          <input id="adminPassInput" type="text" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 md:col-span-4">
+          <label class="inline-flex items-center gap-2 text-sm font-bold text-slate-800">
+            <input id="lockRefereeEdits" type="checkbox" class="h-4 w-4 rounded border-slate-400 text-piMaroon" />
+            Lock submitted points from Referee edits (Admin override required)
+          </label>
+          <button onclick="saveAdminSettings()" class="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow hover:bg-amber-400">
+            Save Admin Settings
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Visualization Area -->
+    <section id="visualizationCard" class="rounded-2xl border border-slate-300/80 bg-white p-4 text-slate-900 shadow-lg sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="compTitle" class="text-xl font-extrabold text-piMaroon">Competition</h2>
+          <p id="compMeta" class="text-xs font-medium text-slate-600"></p>
+        </div>
+        <div id="bracketControls" class="hidden items-center gap-2">
+          <button onclick="adjustZoom(-0.15)" class="rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-sm font-bold hover:bg-slate-200">-</button>
+          <span id="zoomLabel" class="min-w-14 text-center text-xs font-bold text-slate-700">100%</span>
+          <button onclick="adjustZoom(0.15)" class="rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-sm font-bold hover:bg-slate-200">+</button>
+          <button onclick="resetZoom()" class="rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-bold hover:bg-slate-200">Reset</button>
         </div>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top:0;color:var(--maroon);">Admin Point Entry / Override</h3>
-        <div class="grid-2">
-          <select id="admCompSelect" onchange="renderAdminScoreForm()"></select>
-          <select id="admRoundSelect"></select>
-          <select id="admTeamSelect"></select>
-          <input id="admPointsInput" type="number" placeholder="Points" />
-        </div>
-        <div class="row" style="margin-top:10px;">
-          <label><input id="admDefaultCheckbox" type="checkbox" /> Default / Disqualified (D)</label>
-          <button class="gold" onclick="submitPoints('admin')">Confirm Points (Admin)</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;color:var(--maroon);">Manage / Delete Competitions</h3>
-        <div id="adminCompList"></div>
-      </div>
+      <div id="viewContainer" class="overflow-x-auto"></div>
     </section>
   </main>
 
-  <div id="toast" class="toast"></div>
+  <!-- Passcode Modal -->
+  <div id="passcodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="w-full max-w-sm rounded-2xl border-2 border-piGold bg-white p-6 text-slate-900 shadow-2xl">
+      <h3 id="passcodeTitle" class="text-lg font-extrabold text-piMaroon">Enter Passcode</h3>
+      <p id="passcodeSubtitle" class="mt-1 text-xs text-slate-600"></p>
+      <form onsubmit="verifyPasscode(event)" class="mt-4 space-y-4">
+        <input id="passcodeInput" type="password" required placeholder="Passcode" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center text-lg font-bold tracking-widest" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closePasscodeModal()" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="rounded-xl bg-piMaroon px-5 py-2 text-sm font-bold text-piGold">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation / Warning Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="w-full max-w-md rounded-2xl border-2 border-amber-500 bg-white p-6 text-slate-900 shadow-2xl">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-red-700">Notice</h3>
+      <p id="confirmMessage" class="mt-2 text-sm text-slate-700"></p>
+      <div id="confirmActions" class="mt-5 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Google Apps Script Setup Modal -->
+  <div id="scriptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border-2 border-piGold bg-white p-6 text-slate-900 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-piMaroon">Google Apps Script Backend (Code.gs)</h3>
+        <button onclick="closeScriptModal()" class="rounded-lg bg-slate-200 px-3 py-1 text-sm font-bold">Close</button>
+      </div>
+      <p class="mt-2 text-xs text-slate-600">
+        Deploy as a Web App (Execute as: Me, Who has access: Anyone). Paste the URL in Admin settings.
+      </p>
+      <pre id="appsScriptCode" class="mt-3 flex-1 overflow-auto rounded-xl bg-slate-900 p-4 text-xs text-amber-200"></pre>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="copyScriptCode()" class="rounded-xl bg-piMaroon px-4 py-2 text-xs font-bold text-piGold">Copy Code</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'pi_comp_state_v1';
-    const URL_KEY = 'pi_apps_script_url';
+    const STORAGE_KEY = 'pi_comp_manager_v1';
+    const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('State') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('State');
+  const raw = sheet.getRange('A1').getValue();
+  return ContentService.createTextOutput(raw || JSON.stringify({ ok: true, state: null }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-    let state = loadLocalState();
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents || '{}');
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('State') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('State');
+  sheet.getRange('A1').setValue(JSON.stringify(payload.state));
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    const DEFAULT_STATE = {
+      mode: 'observer',
+      activeCompetitionId: 'comp-pool-1',
+      activeTab: 'crosstable',
+      settings: {
+        refereePasscode: '1212',
+        adminPasscode: '8989',
+        appsScriptUrl: '',
+        lockRefereeEdits: false
+      },
+      competitions: [
+        {
+          id: 'comp-pool-1',
+          name: 'Year 8 Netball Championship',
+          format: 'pool',
+          finalsMode: 'standard',
+          roundsCount: 3,
+          teams: ['Kauri', 'Rimu', 'Tawa', 'Totara', 'Matai', 'Pohutukawa', 'Miro', 'Nikau'],
+          defaults: [],
+          scores: {}, // key: `${round}|${team}|${opponent}` -> points
+          submittedLocks: {}, // key: `${round}|${team}` -> true
+          ladderStats: {},
+          bracketRounds: [
+            [
+              { id: 'm1', a: 'Kauri', b: 'Nikau', scoreA: 12, scoreB: 8, winner: 'Kauri' },
+              { id: 'm2', a: 'Rimu', b: 'Miro', scoreA: 10, scoreB: 9, winner: 'Rimu' },
+              { id: 'm3', a: 'Tawa', b: 'Pohutukawa', scoreA: 11, scoreB: 7, winner: 'Tawa' },
+              { id: 'm4', a: 'Totara', b: 'Matai', scoreA: null, scoreB: null, winner: null }
+            ]
+          ]
+        },
+        {
+          id: 'comp-ladder-1',
+          name: 'School Chess Ladder',
+          format: 'ladder',
+          finalsMode: 'standard',
+          roundsCount: 5,
+          teams: ['A. Patel', 'M. Tonga', 'S. Chen', 'L. Williams', 'J. Kumar', 'R. Samoa'],
+          defaults: [],
+          scores: {},
+          submittedLocks: {},
+          ladderStats: {
+            'A. Patel': { wins: 3, draws: 1, losses: 0, points: 7, shuffled: false },
+            'M. Tonga': { wins: 2, draws: 1, losses: 1, points: 5, shuffled: false },
+            'S. Chen': { wins: 2, draws: 0, losses: 2, points: 4, shuffled: false },
+            'L. Williams': { wins: 1, draws: 1, losses: 2, points: 3, shuffled: false },
+            'J. Kumar': { wins: 1, draws: 0, losses: 3, points: 2, shuffled: false },
+            'R. Samoa': { wins: 0, draws: 1, losses: 3, points: 1, shuffled: false }
+          },
+          bracketRounds: []
+        }
+      ]
+    };
+
+    let state = loadState();
     let pendingMode = null;
-    let currentView = 'crosstable';
-    let zoom = 1, panX = 0, panY = 0, dragging = false, startX = 0, startY = 0;
+    let zoomScale = 1;
+    let panX = 20;
+    let panY = 20;
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
 
-    function loadLocalState() {
+    function loadState() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved && Array.isArray(saved.competitions)) return saved;
-      } catch {}
-      return {
-        settings: { refereePin: '1212', adminPin: '8989', lockRefereeEdits: true },
-        competitions: []
-      };
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(saved) };
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
     }
 
     function saveLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.style.display = 'none', 2800);
-    }
-
-    function getScriptUrl() {
-      return localStorage.getItem(URL_KEY) || '';
-    }
-
-    async function refreshFromSheet() {
-      const url = getScriptUrl();
-      if (!url) {
-        renderAll();
-        toast('Refreshed local view (set Sheet URL in Admin)');
-        return;
-      }
       try {
-        const res = await fetch(`${url}?action=getState`);
-        const data = await res.json();
-        if (data.ok && data.state) {
-          state = data.state;
-          saveLocalState();
-          renderAll();
-          toast('Refreshed from Google Sheet');
-        }
-      } catch (e) {
-        toast('Refresh failed — using local cache');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Failed to save state:', err);
       }
     }
 
-    async function persistState() {
+    async function persistState(comp = null) {
       saveLocalState();
-      const url = getScriptUrl();
+      const url = state.settings.appsScriptUrl?.trim();
       if (!url) return;
       try {
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'saveState', state })
+          body: JSON.stringify({ state, competition: comp })
         });
-      } catch {}
-    }
-
-    function openAuth(mode) {
-      pendingMode = mode;
-      document.getElementById('authTitle').textContent = `${mode.toUpperCase()} PIN Required`;
-      document.getElementById('pinInput').value = '';
-      document.getElementById('authCard').style.display = 'block';
-    }
-    function closeAuth() {
-      pendingMode = null;
-      document.getElementById('authCard').style.display = 'none';
-    }
-    function submitAuth() {
-      const pin = document.getElementById('pinInput').value.trim();
-      const expected = pendingMode === 'admin' ? state.settings.adminPin : state.settings.refereePin;
-      if (pin === expected) {
-        const target = pendingMode;
-        closeAuth();
-        switchMode(target);
-      } else {
-        toast('Incorrect PIN');
+        setStorageStatus('Apps Script Sent');
+      } catch (err) {
+        console.error('Apps Script write failed:', err);
+        setStorageStatus('Local Fallback');
       }
     }
 
-    function switchMode(mode) {
-      document.body.classList.remove('mode-referee', 'mode-admin');
-      document.getElementById('displaySection').style.display = mode === 'display' ? 'block' : 'none';
-      document.getElementById('refereeSection').style.display = mode === 'referee' ? 'block' : 'none';
-      document.getElementById('adminSection').style.display = mode === 'admin' ? 'block' : 'none';
-
-      if (mode === 'referee') {
-        document.body.classList.add('mode-referee');
-        document.getElementById('modeLabel').textContent = 'Referee Mode — Points Entry';
-      } else if (mode === 'admin') {
-        document.body.classList.add('mode-admin');
-        document.getElementById('modeLabel').textContent = 'Admin Mode — Setup & Overrides';
-        document.getElementById('scriptUrlInput').value = getScriptUrl();
-        document.getElementById('lockRefCheckbox').checked = !!state.settings.lockRefereeEdits;
-        document.getElementById('refPinInput').value = state.settings.refereePin;
-        document.getElementById('adminPinInput').value = state.settings.adminPin;
-      } else {
-        document.getElementById('modeLabel').textContent = 'Display Mode — Active Competitions';
+    async function refreshFromStorage() {
+      const url = state.settings.appsScriptUrl?.trim();
+      if (!url) {
+        renderAll();
+        showToast('Refreshed from local storage.', 'info');
+        return;
       }
-      renderAll();
-    }
-
-    function togglePoolOptions() {
-      const type = document.getElementById('newCompType').value;
-      document.getElementById('poolFinalsWrap').style.display = type === 'pool' ? 'block' : 'none';
-    }
-
-    function createCompetition() {
-      const name = document.getElementById('newCompName').value.trim();
-      const type = document.getElementById('newCompType').value;
-      const finalsMode = document.getElementById('poolFinalsMode').value;
-      const swissRounds = Math.max(1, parseInt(document.getElementById('swissRounds').value || '4', 10));
-      let teams = document.getElementById('newCompTeams').value
-        .split('\n').map(s => s.trim()).filter(Boolean);
-
-      if (!name || teams.length < 2) return toast('Enter a name and at least 2 teams');
-      if (type === 'pool' && teams.length < 8) return toast('Pool play requires at least 8 teams');
-
-      if (teams.length % 2 === 1) teams.push('Rest');
-
-      const teamObjs = teams.map((t, idx) => ({
-        id: 't_' + idx + '_' + Math.random().toString(36).slice(2, 6),
-        name: t,
-        isRest: t.toLowerCase() === 'rest',
-        points: 0,
-        wins: 0,
-        draws: 0,
-        losses: 0,
-        defaulted: false,
-        rank: idx + 1
-      }));
-
-      const pools = [];
-      if (type === 'pool') {
-        const poolCount = Math.max(2, Math.floor(teamObjs.length / 4));
-        for (let i = 0; i < poolCount; i++) pools.push([]);
-        teamObjs.forEach((t, i) => pools[i % poolCount].push(t.id));
-      }
-
-      const comp = {
-        id: 'c_' + Date.now(),
-        name,
-        type,
-        finalsMode,
-        swissRounds,
-        rounds: 3,
-        teams: teamObjs,
-        pools,
-        scores: {}, // key: `${round}__${teamId}` -> { points, defaulted, lockedByRef }
-        bracketColumns: [buildRoundPairings(teamObjs, 1)]
-      };
-
-      state.competitions.push(comp);
-      persistState();
-      renderAll();
-      toast('Competition created');
-    }
-
-    function buildRoundPairings(teams, roundNum) {
-      const active = teams.filter(t => !t.defaulted);
-      const sorted = [...active].sort((a, b) => b.points - a.points);
-      if (sorted.length % 2 === 1) sorted.push({ id: 'rest_' + roundNum, name: 'Rest', isRest: true });
-      const pairs = [];
-      for (let i = 0; i < sorted.length; i += 2) {
-        pairs.push({
-          round: roundNum,
-          a: sorted[i].name,
-          b: sorted[i + 1].name,
-          completed: false
-        });
-      }
-      return pairs;
-    }
-
-    function deleteCompetition(id) {
-      const comp = state.competitions.find(c => c.id === id);
-      if (!comp) return;
-      if (!confirm(`Delete "${comp.name}"? This cannot be undone.`)) return;
-      state.competitions = state.competitions.filter(c => c.id !== id);
-      persistState();
-      renderAll();
-      toast('Competition deleted');
-    }
-
-    function saveAdminSettings() {
-      localStorage.setItem(URL_KEY, document.getElementById('scriptUrlInput').value.trim());
-      state.settings.lockRefereeEdits = document.getElementById('lockRefCheckbox').checked;
-      state.settings.refereePin = document.getElementById('refPinInput').value.trim() || '1212';
-      state.settings.adminPin = document.getElementById('adminPinInput').value.trim() || '8989';
-      persistState();
-      toast('Admin settings saved');
-    }
-
-    function submitPoints(role) {
-      const isAdmin = role === 'admin';
-      const compId = document.getElementById(isAdmin ? 'admCompSelect' : 'refCompSelect').value;
-      const round = parseInt(document.getElementById(isAdmin ? 'admRoundSelect' : 'refRoundSelect').value, 10);
-      const teamId = document.getElementById(isAdmin ? 'admTeamSelect' : 'refTeamSelect').value;
-      const pts = parseFloat(document.getElementById(isAdmin ? 'admPointsInput' : 'refPointsInput').value || '0');
-      const isDefault = document.getElementById(isAdmin ? 'admDefaultCheckbox' : 'refDefaultCheckbox').checked;
-
-      const comp = state.competitions.find(c => c.id === compId);
-      if (!comp) return;
-
-      const key = `${round}__${teamId}`;
-      const existing = comp.scores[key];
-      if (!isAdmin && state.settings.lockRefereeEdits && existing) {
-        return toast('Locked: Referee edits disabled after submission. Ask Admin.');
-      }
-
-      comp.scores[key] = { points: isDefault ? 0 : pts, defaulted: isDefault, lockedByRef: true };
-
-      const team = comp.teams.find(t => t.id === teamId);
-      if (team) {
-        if (isDefault) {
-          team.defaulted = true;
-          alert(`WARNING: ${team.name} has been DEFAULTED (D) and removed from future rounds.`);
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.competitions) {
+          state.competitions = data.competitions;
+          saveLocalState();
+          setStorageStatus('Sheet Refreshed');
+          showToast('Refreshed latest data from Google Sheet.', 'success');
         } else {
-          team.points += pts;
-          if (pts > 0) team.wins += 1;
-          else if (pts === 0) team.draws += 1;
-          else team.losses += 1;
+          showToast('Connected to sheet; using current local state.', 'info');
         }
+      } catch (err) {
+        console.error(err);
+        setStorageStatus('Local Fallback');
+        showToast('Could not fetch sheet; showing local state.', 'error');
       }
-
-      // Advance bracket column only when all non-rest teams in current round have scores
-      const currentColIdx = round - 1;
-      const col = comp.bracketColumns[currentColIdx];
-      if (col && col.every(m => true)) {
-        const scoredCount = Object.keys(comp.scores).filter(k => k.startsWith(round + '__')).length;
-        const needed = comp.teams.filter(t => !t.isRest && !t.defaulted).length;
-        if (scoredCount >= needed && !comp.bracketColumns[round]) {
-          comp.bracketColumns.push(buildRoundPairings(comp.teams, round + 1));
-        }
-      }
-
-      persistState();
       renderAll();
-      toast('Points confirmed');
     }
 
-    function shuffleLadder() {
-      const compId = document.getElementById('refCompSelect').value;
-      const comp = state.competitions.find(c => c.id === compId);
-      if (!comp || comp.type !== 'ladder') return;
-
-      const affected = comp.teams.filter(t =>
-        t.defaulted || Object.keys(comp.scores).some(k => k.endsWith('__' + t.id))
-      );
-      const others = comp.teams.filter(t => !affected.includes(t));
-      for (let i = affected.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [affected[i], affected[j]] = [affected[j], affected[i]];
-      }
-      comp.teams = [...others, ...affected].map((t, i) => ({ ...t, rank: i + 1 }));
-      persistState();
-      renderAll();
-      toast('Ladder shuffled for scored/defaulted teams');
+    function setStorageStatus(label) {
+      const el = document.getElementById('storageStatus');
+      if (el) el.textContent = label;
     }
 
-    function selectComp(id) {
-      renderDisplayView(id);
-    }
-    function setView(v) {
-      currentView = v;
-      const id = document.getElementById('activeCompSelect').value;
-      renderDisplayView(id);
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-piGold',
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-400',
+        error: 'bg-red-900 text-red-50 border-red-400'
+      };
+      div.className = `rounded-xl border-l-4 px-4 py-3 text-sm font-semibold shadow-xl ${colors[type] || colors.info}`;
+      div.textContent = message;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
     }
 
-    function renderAll() {
-      const selects = ['activeCompSelect', 'refCompSelect', 'admCompSelect'];
-      selects.forEach(id => {
-        const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = state.competitions.map(c => `<option value="${c.id}">${c.name} (${c.type})</option>`).join('');
-        if (prev && state.competitions.some(c => c.id === prev)) el.value = prev;
+    function showConfirmModal(title, message, buttons) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const actions = document.getElementById('confirmActions');
+      actions.innerHTML = '';
+      buttons.forEach(btn => {
+        const el = document.createElement('button');
+        el.textContent = btn.label;
+        el.className = btn.className;
+        el.onclick = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          if (btn.onClick) btn.onClick();
+        };
+        actions.appendChild(el);
       });
-
-      const activeId = document.getElementById('activeCompSelect').value;
-      renderDisplayView(activeId);
-      renderRefereeForm();
-      renderAdminScoreForm();
-      renderAdminCompList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function renderRefereeForm() {
-      const comp = state.competitions.find(c => c.id === document.getElementById('refCompSelect').value);
-      const rSel = document.getElementById('refRoundSelect');
-      const tSel = document.getElementById('refTeamSelect');
-      const shuf = document.getElementById('refShuffleBtn');
-      if (!comp) { rSel.innerHTML = ''; tSel.innerHTML = ''; return; }
-
-      const maxRound = Math.max(comp.rounds || 3, comp.bracketColumns.length);
-      rSel.innerHTML = Array.from({ length: maxRound }, (_, i) => `<option value="${i + 1}">Round ${i + 1}</option>`).join('');
-      tSel.innerHTML = comp.teams.filter(t => !t.isRest).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
-      shuf.style.display = comp.type === 'ladder' ? 'inline-block' : 'none';
+    function requestMode(targetMode) {
+      if (targetMode === 'observer') {
+        state.mode = 'observer';
+        saveLocalState();
+        renderAll();
+        return;
+      }
+      pendingMode = targetMode;
+      document.getElementById('passcodeTitle').textContent =
+        targetMode === 'admin' ? 'Admin Passcode Required' : 'Referee Passcode Required';
+      document.getElementById('passcodeSubtitle').textContent =
+        targetMode === 'admin' ? 'Default passcode: 8989' : 'Default passcode: 1212';
+      document.getElementById('passcodeInput').value = '';
+      const modal = document.getElementById('passcodeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('passcodeInput').focus();
     }
 
-    function renderAdminScoreForm() {
-      const comp = state.competitions.find(c => c.id === document.getElementById('admCompSelect').value);
-      const rSel = document.getElementById('admRoundSelect');
-      const tSel = document.getElementById('admTeamSelect');
-      if (!comp) { rSel.innerHTML = ''; tSel.innerHTML = ''; return; }
-
-      const maxRound = Math.max(comp.rounds || 3, comp.bracketColumns.length);
-      rSel.innerHTML = Array.from({ length: maxRound }, (_, i) => `<option value="${i + 1}">Round ${i + 1}</option>`).join('');
-      tSel.innerHTML = comp.teams.map(t => `<option value="${t.id}">${t.name} (${t.points} pts)</option>`).join('');
+    function closePasscodeModal() {
+      pendingMode = null;
+      const modal = document.getElementById('passcodeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    function renderAdminCompList() {
-      const wrap = document.getElementById('adminCompList');
-      if (!state.competitions.length) { wrap.innerHTML = '<p>No competitions yet.</p>'; return; }
-      wrap.innerHTML = state.competitions.map(c => `
-        <div class="row" style="justify-content:space-between;border-bottom:1px solid #E5E7EB;padding:8px 0;">
-          <div><strong>${c.name}</strong> <span class="pill">${c.type}</span></div>
-          <button class="danger" onclick="deleteCompetition('${c.id}')">Delete</button>
-        </div>
-      `).join('');
+    function verifyPasscode(e) {
+      e.preventDefault();
+      const input = document.getElementById('passcodeInput').value.trim();
+      const expected = pendingMode === 'admin'
+        ? state.settings.adminPasscode
+        : state.settings.refereePasscode;
+      if (input === expected) {
+        state.mode = pendingMode;
+        closePasscodeModal();
+        saveLocalState();
+        renderAll();
+        showToast(`Switched to ${state.mode.toUpperCase()} mode.`, 'success');
+      } else {
+        showToast('Incorrect passcode.', 'error');
+      }
     }
 
-    function renderDisplayView(compId) {
-      const comp = state.competitions.find(c => c.id === compId);
-      const summary = document.getElementById('compSummary');
-      const container = document.getElementById('viewContainer');
-      if (!comp) {
-        summary.innerHTML = '<p>No active competitions. Switch to Admin to create one.</p>';
-        container.innerHTML = '';
+    function getActiveCompetition() {
+      return state.competitions.find(c => c.id === state.activeCompetitionId) || state.competitions[0] || null;
+    }
+
+    function selectCompetition(id) {
+      state.activeCompetitionId = id;
+      saveLocalState();
+      renderAll();
+    }
+
+    function setViewTab(tab) {
+      state.activeTab = tab;
+      saveLocalState();
+      renderVisualization();
+      updateTabStyles();
+    }
+
+    function updateTabStyles() {
+      const map = {
+        crosstable: 'tabCrossTable',
+        pooldraw: 'tabPoolDraw',
+        bracket: 'tabBracket'
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (state.activeTab === key) {
+          el.className = 'view-tab rounded-xl border border-piMaroon bg-piMaroon px-4 py-2.5 text-sm font-bold text-piGold shadow';
+        } else {
+          el.className = 'view-tab rounded-xl border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-200';
+        }
+      });
+    }
+
+    function applyThemeByMode() {
+      document.body.classList.remove('mode-observer', 'mode-referee', 'mode-admin');
+      document.body.classList.add(`mode-${state.mode}`);
+
+      const badge = document.getElementById('modeBadge');
+      const desc = document.getElementById('modeDescription');
+      const refPanel = document.getElementById('refereePanel');
+      const adminPanel = document.getElementById('adminPanel');
+      const lockInd = document.getElementById('btnLockIndicator');
+
+      refPanel.classList.add('hidden');
+      adminPanel.classList.add('hidden');
+
+      if (state.mode === 'observer') {
+        badge.textContent = 'Display Mode';
+        badge.className = 'rounded-lg bg-piMaroon px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-piGold';
+        desc.textContent = 'Papatoetoe Intermediate maroon & gold observer view.';
+      } else if (state.mode === 'referee') {
+        badge.textContent = 'Referee Mode';
+        badge.className = 'rounded-lg bg-slate-700 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white';
+        desc.textContent = 'Grey referee console — blind scoring enabled (current team points hidden).';
+        refPanel.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Admin Mode';
+        badge.className = 'rounded-lg bg-amber-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-slate-950';
+        desc.textContent = 'Gold admin console — manage competitions, lock rules, passcodes & Apps Script URL.';
+        adminPanel.classList.remove('hidden');
+      }
+
+      if (state.settings.lockRefereeEdits) {
+        lockInd.textContent = 'Referee Edit Lock ON';
+        lockInd.classList.remove('hidden');
+      } else {
+        lockInd.classList.add('hidden');
+      }
+    }
+
+    function populateSelectors() {
+      const compSelect = document.getElementById('competitionSelect');
+      compSelect.innerHTML = state.competitions.map(c =>
+        `<option value="${c.id}" ${c.id === state.activeCompetitionId ? 'selected' : ''}>${escapeHtml(c.name)} (${c.format.toUpperCase()})</option>`
+      ).join('');
+
+      const comp = getActiveCompetition();
+      if (!comp) return;
+
+      const roundSel = document.getElementById('scoreRound');
+      const roundsCount = comp.roundsCount || 4;
+      roundSel.innerHTML = Array.from({ length: roundsCount }, (_, i) =>
+        `<option value="${i + 1}">Round ${i + 1}</option>`
+      ).join('');
+
+      const activeTeams = comp.teams.filter(t => t !== 'Rest' && !comp.defaults.includes(t));
+      const teamSel = document.getElementById('scoreTeam');
+      const oppSel = document.getElementById('scoreOpponent');
+      teamSel.innerHTML = activeTeams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      oppSel.innerHTML = `<option value="">None / Solo Entry</option>` +
+        activeTeams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      const shuffleBar = document.getElementById('ladderShuffleBar');
+      shuffleBar.classList.toggle('hidden', comp.format !== 'ladder');
+      shuffleBar.classList.toggle('flex', comp.format === 'ladder');
+
+      const refLockBadge = document.getElementById('refLockBadge');
+      refLockBadge.classList.toggle('hidden', !state.settings.lockRefereeEdits);
+
+      // Sync Admin inputs
+      document.getElementById('appsScriptUrl').value = state.settings.appsScriptUrl || '';
+      document.getElementById('refPassInput').value = state.settings.refereePasscode || '1212';
+      document.getElementById('adminPassInput').value = state.settings.adminPasscode || '8989';
+      document.getElementById('lockRefereeEdits').checked = Boolean(state.settings.lockRefereeEdits);
+    }
+
+    function handleScoreSubmit(e) {
+      e.preventDefault();
+      const comp = getActiveCompetition();
+      if (!comp) return;
+
+      const round = Number(document.getElementById('scoreRound').value);
+      const team = document.getElementById('scoreTeam').value;
+      const opponent = document.getElementById('scoreOpponent').value;
+      const isDefault = document.getElementById('scoreDefault').checked;
+      const points = Number(document.getElementById('scorePoints').value || 0);
+
+      const lockKey = `${round}|${team}`;
+      if (state.mode === 'referee' && state.settings.lockRefereeEdits && comp.submittedLocks[lockKey]) {
+        showToast('Locked: Admin must modify previously submitted referee points.', 'error');
         return;
       }
 
-      summary.innerHTML = `<span class="pill">${comp.type.toUpperCase()}</span> Teams: <strong>${comp.teams.length}</strong>`;
-
-      if (currentView === 'crosstable') {
-        const rounds = Math.max(comp.rounds || 3, comp.bracketColumns.length);
-        let html = '<div class="table-wrap"><table><thead><tr><th>Team</th>';
-        for (let r = 1; r <= rounds; r++) html += `<th>R${r}</th>`;
-        html += '<th>Status</th></tr></thead><tbody>';
-        comp.teams.forEach(t => {
-          html += `<tr><td><strong>${t.name}</strong></td>`;
-          for (let r = 1; r <= rounds; r++) {
-            const sc = comp.scores[`${r}__${t.id}`];
-            const val = sc ? (sc.defaulted ? 'D' : sc.points) : '-';
-            html += `<td>${val}</td>`;
-          }
-          html += `<td>${t.defaulted ? '<span class="pill defaulted">D</span>' : 'Active'}</td></tr>`;
-        });
-        html += '</tbody></table></div>';
-        container.innerHTML = html;
-      } else if (currentView === 'pooldraw') {
-        if (!comp.pools.length) {
-          container.innerHTML = '<p>Pool draw applies to Pool Play competitions.</p>';
-          return;
+      if (isDefault) {
+        if (!comp.defaults.includes(team)) comp.defaults.push(team);
+        comp.submittedLocks[lockKey] = true;
+        if (comp.format === 'ladder') {
+          ensureLadderStat(comp, team).shuffled = true;
         }
-        container.innerHTML = '<div class="pool-grid">' + comp.pools.map((ids, i) => `
-          <div class="pool-card">
-            <h4>Pool ${String.fromCharCode(65 + i)}</h4>
-            <ul>${ids.map(id => {
-              const t = comp.teams.find(x => x.id === id);
-              return `<li>${t ? t.name : id} ${t && t.defaulted ? '(D)' : ''}</li>`;
-            }).join('')}</ul>
-          </div>
-        `).join('') + '</div>';
-      } else if (currentView === 'bracket') {
-        container.innerHTML = `
-          <div class="viewport" id="bracketViewport">
-            <div class="zoom-controls">
-              <button onclick="adjustZoom(0.2)">+</button>
-              <button onclick="adjustZoom(-0.2)">-</button>
-              <button class="secondary" onclick="resetZoom()">Reset</button>
-            </div>
-            <div class="canvas" id="bracketCanvas">
-              ${comp.bracketColumns.map((col, idx) => `
-                <div class="round-col">
-                  <h4>Round ${idx + 1}</h4>
-                  ${col.map(m => `<div class="match-box"><div>${m.a}</div><div>vs</div><div>${m.b}</div></div>`).join('')}
-                </div>
-              `).join('')}
-            </div>
-          </div>`;
-        bindPanZoom();
-      } else if (currentView === 'ladder') {
-        const sorted = [...comp.teams].sort((a, b) => b.points - a.points || a.rank - b.rank);
-        container.innerHTML = `
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>#</th><th>Team</th><th>Wins</th><th>Draws</th><th>Losses</th><th>Points</th></tr></thead>
-              <tbody>
-                ${sorted.map((t, i) => `
-                  <tr>
-                    <td>${i + 1}</td>
-                    <td>${t.name} ${t.defaulted ? '<span class="pill defaulted">D</span>' : ''}</td>
-                    <td>${t.wins}</td>
-                    <td>${t.draws}</td>
-                    <td>${t.losses}</td>
-                    <td><strong>${t.points}</strong></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>`;
+        recalculateNextRound(comp);
+        persistState(comp);
+        renderAll();
+        showConfirmModal(
+          'Team Defaulted (D)',
+          `${team} has been marked as Defaulted/Disqualified and removed from future rounds.`,
+          [{ label: 'OK', className: 'rounded-xl bg-piMaroon px-4 py-2 text-sm font-bold text-piGold' }]
+        );
+        return;
+      }
+
+      const scoreKey = opponent ? `${round}|${team}|${opponent}` : `${round}|${team}|SELF`;
+      comp.scores[scoreKey] = points;
+      comp.submittedLocks[lockKey] = true;
+
+      if (comp.format === 'ladder') {
+        const stat = ensureLadderStat(comp, team);
+        stat.points += points;
+        stat.wins += points >= 3 ? 1 : 0;
+        stat.draws += points === 1 ? 1 : 0;
+        stat.losses += points === 0 ? 1 : 0;
+        stat.shuffled = true;
+      }
+
+      recalculateNextRound(comp);
+      persistState(comp);
+      renderAll();
+      document.getElementById('scorePoints').value = '';
+      document.getElementById('scoreDefault').checked = false;
+      showToast(`Confirmed ${points} pts for ${team} in Round ${round}.`, 'success');
+    }
+
+    function ensureLadderStat(comp, team) {
+      if (!comp.ladderStats) comp.ladderStats = {};
+      if (!comp.ladderStats[team]) {
+        comp.ladderStats[team] = { wins: 0, draws: 0, losses: 0, points: 0, shuffled: false };
+      }
+      return comp.ladderStats[team];
+    }
+
+    function shuffleLadder() {
+      const comp = getActiveCompetition();
+      if (!comp || comp.format !== 'ladder') return;
+      const eligible = comp.teams.filter(t => t !== 'Rest');
+      const toShuffle = eligible.filter(t => {
+        const st = comp.ladderStats?.[t];
+        return comp.defaults.includes(t) || (st && (st.shuffled || st.points > 0));
+      });
+      const untouched = eligible.filter(t => !toShuffle.includes(t));
+
+      // Sort eligible by points descending, defaults last
+      toShuffle.sort((a, b) => {
+        const defA = comp.defaults.includes(a) ? 1 : 0;
+        const defB = comp.defaults.includes(b) ? 1 : 0;
+        if (defA !== defB) return defA - defB;
+        return (comp.ladderStats[b]?.points || 0) - (comp.ladderStats[a]?.points || 0);
+      });
+
+      comp.teams = [...toShuffle, ...untouched];
+      persistState(comp);
+      renderAll();
+      showToast('Ladder shuffled based on submitted points and defaults.', 'success');
+    }
+
+    function recalculateNextRound(comp) {
+      if (comp.format === 'ladder') return;
+      const active = comp.teams.filter(t => t !== 'Rest' && !comp.defaults.includes(t));
+      if (active.length % 2 === 1) active.push('Rest');
+
+      // Rank active teams by total points proximity
+      const totals = {};
+      active.forEach(t => { totals[t] = 0; });
+      Object.entries(comp.scores).forEach(([key, pts]) => {
+        const [, team] = key.split('|');
+        if (totals[team] !== undefined) totals[team] += Number(pts || 0);
+      });
+      const sorted = [...active].sort((a, b) => {
+        if (a === 'Rest') return 1;
+        if (b === 'Rest') return -1;
+        return (totals[b] || 0) - (totals[a] || 0);
+      });
+
+      const pairs = [];
+      for (let i = 0; i < sorted.length; i += 2) {
+        pairs.push({
+          id: `auto-${Date.now()}-${i}`,
+          a: sorted[i],
+          b: sorted[i + 1] || 'Rest',
+          scoreA: null,
+          scoreB: null,
+          winner: sorted[i + 1] === 'Rest' ? sorted[i] : null
+        });
+      }
+
+      if (comp.format === 'single' || comp.format === 'pool') {
+        const currentRound = comp.bracketRounds[0] || pairs;
+        const allDone = currentRound.length > 0 && currentRound.every(m => m.winner || m.a === 'Rest' || m.b === 'Rest');
+        if (!comp.bracketRounds.length) {
+          comp.bracketRounds = [pairs];
+        } else if (allDone && comp.bracketRounds.length === 1 && currentRound.length > 1) {
+          const winners = currentRound.map(m => m.winner || m.a).filter(t => !comp.defaults.includes(t));
+          if (winners.length % 2 === 1) winners.push('Rest');
+          const nextPairs = [];
+          for (let i = 0; i < winners.length; i += 2) {
+            nextPairs.push({
+              id: `next-${i}`,
+              a: winners[i],
+              b: winners[i + 1] || 'Rest',
+              scoreA: null,
+              scoreB: null,
+              winner: null
+            });
+          }
+          comp.bracketRounds.push(nextPairs);
+        }
       }
     }
 
-    function applyTransform() {
-      const c = document.getElementById('bracketCanvas');
-      if (c) c.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    function togglePoolOptions() {
+      const fmt = document.getElementById('newCompFormat').value;
+      document.getElementById('poolFinalsOption').classList.toggle('hidden', fmt !== 'pool');
     }
-    function adjustZoom(d) { zoom = Math.min(2.5, Math.max(0.5, zoom + d)); applyTransform(); }
-    function resetZoom() { zoom = 1; panX = 0; panY = 0; applyTransform(); }
-    function bindPanZoom() {
-      const vp = document.getElementById('bracketViewport');
-      if (!vp) return;
-      vp.onpointerdown = e => { dragging = true; startX = e.clientX - panX; startY = e.clientY - panY; };
-      window.onpointerup = () => dragging = false;
-      vp.onpointermove = e => {
-        if (!dragging) return;
-        panX = e.clientX - startX;
-        panY = e.clientY - startY;
-        applyTransform();
+
+    function handleCreateCompetition(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCompName').value.trim();
+      const format = document.getElementById('newCompFormat').value;
+      const finalsMode = document.getElementById('newCompFinalsMode').value;
+      const roundsCount = Math.max(2, Number(document.getElementById('newCompRounds').value || 4));
+      let teams = document.getElementById('newCompTeams').value
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (format === 'pool' && teams.length < 8) {
+        showToast('Pool Play requires at least 8 teams.', 'error');
+        return;
+      }
+      if (teams.length % 2 === 1) {
+        teams.push('Rest');
+      }
+
+      const ladderStats = {};
+      if (format === 'ladder') {
+        teams.filter(t => t !== 'Rest').forEach(t => {
+          ladderStats[t] = { wins: 0, draws: 0, losses: 0, points: 0, shuffled: false };
+        });
+      }
+
+      const initialPairs = [];
+      for (let i = 0; i < teams.length; i += 2) {
+        initialPairs.push({
+          id: `init-${i}`,
+          a: teams[i],
+          b: teams[i + 1] || 'Rest',
+          scoreA: null,
+          scoreB: null,
+          winner: teams[i + 1] === 'Rest' ? teams[i] : null
+        });
+      }
+
+      const comp = {
+        id: `comp-${Date.now()}`,
+        name,
+        format,
+        finalsMode,
+        roundsCount,
+        teams,
+        defaults: [],
+        scores: {},
+        submittedLocks: {},
+        ladderStats,
+        bracketRounds: format === 'ladder' ? [] : [initialPairs]
       };
-      applyTransform();
+
+      state.competitions.push(comp);
+      state.activeCompetitionId = comp.id;
+      persistState(comp);
+      renderAll();
+      document.getElementById('createCompForm').reset();
+      showToast(`Created "${name}".`, 'success');
+    }
+
+    function deleteSelectedCompetition() {
+      const comp = getActiveCompetition();
+      if (!comp) return;
+      showConfirmModal(
+        'Delete Competition?',
+        `Are you sure you want to permanently delete "${comp.name}"?`,
+        [
+          { label: 'Cancel', className: 'rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold' },
+          {
+            label: 'Delete',
+            className: 'rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white',
+            onClick: () => {
+              state.competitions = state.competitions.filter(c => c.id !== comp.id);
+              state.activeCompetitionId = state.competitions[0]?.id || '';
+              persistState();
+              renderAll();
+              showToast('Competition deleted.', 'info');
+            }
+          }
+        ]
+      );
+    }
+
+    function saveAdminSettings() {
+      state.settings.appsScriptUrl = document.getElementById('appsScriptUrl').value.trim();
+      state.settings.refereePasscode = document.getElementById('refPassInput').value.trim() || '1212';
+      state.settings.adminPasscode = document.getElementById('adminPassInput').value.trim() || '8989';
+      state.settings.lockRefereeEdits = document.getElementById('lockRefereeEdits').checked;
+      persistState();
+      renderAll();
+      showToast('Admin settings saved.', 'success');
+    }
+
+    function renderVisualization() {
+      const comp = getActiveCompetition();
+      const container = document.getElementById('viewContainer');
+      const controls = document.getElementById('bracketControls');
+      if (!comp) {
+        document.getElementById('compTitle').textContent = 'No Active Competitions';
+        document.getElementById('compMeta').textContent = 'Switch to Admin mode to create a competition.';
+        container.innerHTML = '';
+        controls.classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('compTitle').textContent = comp.name;
+      document.getElementById('compMeta').textContent =
+        `Format: ${comp.format.toUpperCase()} • Teams: ${comp.teams.length} • Defaults: ${comp.defaults.length}`;
+
+      controls.classList.toggle('hidden', state.activeTab !== 'bracket');
+      controls.classList.toggle('flex', state.activeTab === 'bracket');
+
+      if (comp.format === 'ladder' && state.activeTab === 'crosstable') {
+        renderLadderTable(comp, container);
+        return;
+      }
+      if (state.activeTab === 'crosstable') {
+        renderCrossTable(comp, container);
+      } else if (state.activeTab === 'pooldraw') {
+        renderPoolDraw(comp, container);
+      } else {
+        renderBracketDiagram(comp, container);
+      }
+    }
+
+    function renderLadderTable(comp, container) {
+      const rows = comp.teams.filter(t => t !== 'Rest').map((team, idx) => {
+        const st = comp.ladderStats?.[team] || { wins: 0, draws: 0, losses: 0, points: 0 };
+        const isDef = comp.defaults.includes(team);
+        return `
+          <tr class="${isDef ? 'bg-red-50 text-red-800 line-through' : 'hover:bg-amber-50/70'}">
+            <td class="border-b px-3 py-2.5 font-extrabold">${idx + 1}</td>
+            <td class="border-b px-3 py-2.5 font-bold">${escapeHtml(team)} ${isDef ? '<span class="ml-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] text-white no-underline">D</span>' : ''}</td>
+            <td class="border-b px-3 py-2.5 text-center">${st.wins}</td>
+            <td class="border-b px-3 py-2.5 text-center">${st.draws}</td>
+            <td class="border-b px-3 py-2.5 text-center">${st.losses}</td>
+            <td class="border-b px-3 py-2.5 text-center font-extrabold text-piMaroon">${st.points}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="min-w-full border-collapse text-sm">
+          <thead>
+            <tr class="bg-piMaroon text-piGold">
+              <th class="px-3 py-2.5 text-left">Rank</th>
+              <th class="px-3 py-2.5 text-left">Team / Player</th>
+              <th class="px-3 py-2.5 text-center">Wins</th>
+              <th class="px-3 py-2.5 text-center">Draws</th>
+              <th class="px-3 py-2.5 text-center">Losses</th>
+              <th class="px-3 py-2.5 text-center">Points</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderCrossTable(comp, container) {
+      const teams = comp.teams;
+      const headCells = teams.map(t => `<th class="border bg-piMaroon px-2.5 py-2 text-xs font-bold text-piGold">${escapeHtml(t)}</th>`).join('');
+      const bodyRows = teams.map(rowTeam => {
+        const cells = teams.map(colTeam => {
+          if (rowTeam === colTeam) {
+            return `<td class="border bg-slate-200 px-2 py-2 text-center text-xs font-bold text-slate-500">—</td>`;
+          }
+          let val = '';
+          for (let r = 1; r <= (comp.roundsCount || 4); r++) {
+            const k = `${r}|${rowTeam}|${colTeam}`;
+            if (comp.scores[k] !== undefined) val = comp.scores[k];
+          }
+          const isDef = comp.defaults.includes(rowTeam);
+          return `<td class="border px-2 py-2 text-center text-xs font-bold ${isDef ? 'bg-red-100 text-red-700' : 'bg-white'}">${isDef ? 'D' : val}</td>`;
+        }).join('');
+        return `
+          <tr>
+            <td class="border bg-slate-100 px-2.5 py-2 text-xs font-extrabold text-slate-900">${escapeHtml(rowTeam)}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="min-w-full border-collapse">
+          <thead>
+            <tr>
+              <th class="border bg-piMaroonDark px-2.5 py-2 text-left text-xs font-bold text-white">Team</th>
+              ${headCells}
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderPoolDraw(comp, container) {
+      const teams = comp.teams.filter(t => t !== 'Rest');
+      const poolSize = comp.format === 'pool' ? 4 : Math.max(2, Math.ceil(teams.length / 2));
+      const pools = [];
+      for (let i = 0; i < teams.length; i += poolSize) {
+        pools.push(teams.slice(i, i + poolSize));
+      }
+
+      const cards = pools.map((pool, idx) => `
+        <div class="rounded-xl border border-slate-300 bg-slate-50 p-4">
+          <h3 class="mb-2 text-sm font-extrabold text-piMaroon">Pool ${String.fromCharCode(65 + idx)}</h3>
+          <ul class="space-y-1.5 text-sm">
+            ${pool.map(t => {
+              const isDef = comp.defaults.includes(t);
+              return `<li class="flex items-center justify-between rounded-lg bg-white px-3 py-1.5 shadow-sm ${isDef ? 'text-red-700 line-through' : ''}">
+                <span class="font-semibold">${escapeHtml(t)}</span>
+                ${isDef ? '<span class="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white no-underline">D</span>' : ''}
+              </li>`;
+            }).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      const finalsNote = comp.format === 'pool'
+        ? `<p class="mt-4 text-xs font-semibold text-slate-600">Finals mode: ${comp.finalsMode === 'tiered' ? 'Tiered Final Games (Semi-finals & Finals)' : 'Standard Finals (Semi-finals & Final)'}</p>`
+        : '';
+
+      container.innerHTML = `<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>${finalsNote}`;
+    }
+
+    function renderBracketDiagram(comp, container) {
+      // Only show calculated rounds where prior round is complete; never peek ahead
+      const rounds = comp.bracketRounds || [];
+      if (!rounds.length) {
+        container.innerHTML = `<p class="py-8 text-center text-sm text-slate-500">No bracket matches generated for this format.</p>`;
+        return;
+      }
+
+      const colsHtml = rounds.map((matches, rIdx) => `
+        <div class="flex min-w-56 flex-col justify-around gap-4">
+          <div class="rounded-lg bg-piMaroon px-3 py-1.5 text-center text-xs font-extrabold text-piGold">
+            Round ${rIdx + 1}
+          </div>
+          ${matches.map(m => `
+            <div class="rounded-xl border-2 border-slate-300 bg-white p-3 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-bold ${m.winner === m.a ? 'text-piMaroon' : ''}">
+                <span>${escapeHtml(m.a)}</span>
+                <span>${m.scoreA ?? '-'}</span>
+              </div>
+              <div class="my-1.5 border-t border-slate-200"></div>
+              <div class="flex items-center justify-between text-xs font-bold ${m.winner === m.b ? 'text-piMaroon' : ''}">
+                <span>${escapeHtml(m.b)}</span>
+                <span>${m.scoreB ?? '-'}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div id="bracketViewport" class="bracket-viewport h-96 rounded-xl border border-slate-300 bg-slate-100">
+          <div id="bracketCanvas" class="bracket-canvas flex gap-10 p-6">
+            ${colsHtml}
+          </div>
+        </div>
+      `;
+
+      setupBracketPanZoom();
+    }
+
+    function setupBracketPanZoom() {
+      const vp = document.getElementById('bracketViewport');
+      const canvas = document.getElementById('bracketCanvas');
+      if (!vp || !canvas) return;
+      applyZoomTransform(canvas);
+
+      vp.onmousedown = (e) => {
+        isPanning = true;
+        panStart = { x: e.clientX - panX, y: e.clientY - panY };
+      };
+      window.onmouseup = () => { isPanning = false; };
+      vp.onmousemove = (e) => {
+        if (!isPanning) return;
+        panX = e.clientX - panStart.x;
+        panY = e.clientY - panStart.y;
+        applyZoomTransform(canvas);
+      };
+
+      let lastTouchDist = null;
+      vp.ontouchstart = (e) => {
+        if (e.touches.length === 1) {
+          isPanning = true;
+          panStart = { x: e.touches[0].clientX - panX, y: e.touches[0].clientY - panY };
+        } else if (e.touches.length === 2) {
+          lastTouchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      };
+      vp.ontouchmove = (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isPanning) {
+          panX = e.touches[0].clientX - panStart.x;
+          panY = e.touches[0].clientY - panStart.y;
+          applyZoomTransform(canvas);
+        } else if (e.touches.length === 2 && lastTouchDist) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          zoomScale = Math.min(2.2, Math.max(0.5, zoomScale * (dist / lastTouchDist)));
+          lastTouchDist = dist;
+          applyZoomTransform(canvas);
+        }
+      };
+      vp.ontouchend = () => { isPanning = false; lastTouchDist = null; };
+    }
+
+    function applyZoomTransform(canvas) {
+      if (!canvas) return;
+      canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+      const label = document.getElementById('zoomLabel');
+      if (label) label.textContent = `${Math.round(zoomScale * 100)}%`;
+    }
+
+    function adjustZoom(delta) {
+      zoomScale = Math.min(2.2, Math.max(0.5, zoomScale + delta));
+      applyZoomTransform(document.getElementById('bracketCanvas'));
+    }
+
+    function resetZoom() {
+      zoomScale = 1;
+      panX = 20;
+      panY = 20;
+      applyZoomTransform(document.getElementById('bracketCanvas'));
+    }
+
+    function openScriptModal() {
+      document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_TEMPLATE;
+      const modal = document.getElementById('scriptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScriptModal() {
+      const modal = document.getElementById('scriptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyScriptCode() {
+      const ta = document.createElement('textarea');
+      ta.value = APPS_SCRIPT_TEMPLATE;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Apps Script code copied.', 'success');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function renderAll() {
+      applyThemeByMode();
+      populateSelectors();
+      updateTabStyles();
+      renderVisualization();
+      togglePoolOptions();
     }
 
     renderAll();
