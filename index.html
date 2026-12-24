@@ -1,45 +1,770 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Papatoetoe Intermediate — Tournament Hub</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Papatoetoe Intermediate — Competitions</title>
+  <style>
+    :root {
+      --maroon: #5A0F1E;
+      --maroon-dark: #3E0914;
+      --gold: #D4AF37;
+      --gold-soft: #F5E7B2;
+      --grey-bg: #F3F4F6;
+      --grey-border: #CBD5E1;
+      --grey-text: #4B5563;
+      --ink: #111827;
+      --danger: #991B1B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--grey-bg);
+      color: var(--ink);
+    }
+    header {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #fff;
+      border-bottom: 4px solid var(--gold);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .crest {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--gold); color: var(--maroon-dark);
+      display: grid; place-items: center; font-weight: 900; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 1.1rem; letter-spacing: .02em; }
+    .brand small { color: var(--gold-soft); display: block; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, select, input {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--grey-border);
+      padding: 9px 12px;
+    }
+    button {
+      cursor: pointer;
+      background: #fff;
+      color: var(--maroon-dark);
+      font-weight: 600;
+    }
+    button.primary { background: var(--gold); color: var(--maroon-dark); border-color: var(--gold); }
+    button.maroon { background: var(--maroon); color: #fff; border-color: var(--gold); }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.active-tab { outline: 3px solid var(--gold); }
+
+    main { max-width: 1280px; margin: 18px auto; padding: 0 14px 40px; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--grey-border);
+      border-top: 4px solid var(--maroon);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--maroon-dark); font-size: .8rem; font-weight: 700;
+    }
+    .pill.grey { background: #E5E7EB; color: var(--grey-text); }
+    .pill.def { background: #FEE2E2; color: var(--danger); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { border: 1px solid var(--grey-border); padding: 8px; text-align: center; }
+    th { background: var(--maroon); color: #fff; }
+    td.team-cell { text-align: left; font-weight: 600; background: #F9FAFB; white-space: nowrap; }
+
+    .bracket-stage {
+      position: relative;
+      height: 460px;
+      background: #1F2937;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .bracket-canvas {
+      transform-origin: 0 0;
+      display: flex;
+      gap: 28px;
+      padding: 24px;
+      min-width: max-content;
+    }
+    .bracket-col { min-width: 210px; display: flex; flex-direction: column; gap: 16px; }
+    .bracket-col h4 {
+      margin: 0 0 6px; color: var(--gold); border-bottom: 1px solid var(--gold); padding-bottom: 4px;
+    }
+    .match-box {
+      background: #fff; border-left: 5px solid var(--maroon); border-radius: 8px; padding: 8px 10px;
+      font-size: .85rem;
+    }
+    .status-bar { font-size: .85rem; color: var(--grey-text); margin-top: 6px; }
+    .hidden { display: none !important; }
+    .pyramid-tier { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pyramid-node {
+      background: var(--maroon); color: #fff; border: 2px solid var(--gold);
+      border-radius: 10px; padding: 8px 14px; font-weight: 700;
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="crest">PI</span>
-      <div>
-        <h1>Papatoetoe Intermediate</h1>
-        <p>Live Tournament &amp; Draw System</p>
+<header>
+  <div class="brand">
+    <div class="crest">PI</div>
+    <div>
+      <h1>Papatoetoe Intermediate Competitions</h1>
+      <small>Maroon • Gold • Grey • GitHub + Google Apps Script</small>
+    </div>
+  </div>
+  <nav>
+    <button id="nav-display" class="active-tab" onclick="switchRole('display')">Display</button>
+    <button id="nav-referee" onclick="openAuth('referee')">Referee</button>
+    <button id="nav-admin" onclick="openAuth('admin')">Admin</button>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <div class="row" style="justify-content: space-between;">
+      <div class="row">
+        <label><strong>Active Competition:</strong>
+          <select id="compSelect" onchange="selectCompetition(this.value)"></select>
+        </label>
+        <span id="compMeta" class="pill">No competitions</span>
+      </div>
+      <div class="row">
+        <button onclick="setView('crosstab')">Cross Table</button>
+        <button onclick="setView('pools')">Pool Draw</button>
+        <button onclick="setView('bracket')">Zoomable Bracket</button>
+        <button onclick="syncFromBackend()">Sync Sheets</button>
       </div>
     </div>
-    <nav class="mode-switch">
-      <button data-mode="display" class="active">Display</button>
-      <button data-mode="referee">Referee</button>
-      <button data-mode="admin">Admin</button>
-    </nav>
-  </header>
+    <div id="syncStatus" class="status-bar">Ready.</div>
+  </section>
 
-  <main class="container">
-    <section class="card controls">
-      <label>
-        Active Competition
-        <select id="compSelect"></select>
-      </label>
-      <div class="view-tabs">
-        <button data-view="cross" class="active">Cross Table</button>
-        <button data-view="pool">Pool Draw</button>
-        <button data-view="bracket">Zoomable Bracket</button>
+  <!-- AUTH MODAL / PANEL -->
+  <section id="authPanel" class="card hidden">
+    <h3 id="authTitle" style="margin-top:0; color:var(--maroon);">Enter Access Code</h3>
+    <div class="row">
+      <input id="authCodeInput" type="password" placeholder="Access code" />
+      <button class="primary" onclick="submitAuth()">Unlock</button>
+      <button onclick="closeAuth()">Cancel</button>
+    </div>
+    <div id="authError" class="status-bar" style="color:var(--danger);"></div>
+  </section>
+
+  <!-- DISPLAY / VIEWER -->
+  <section id="viewSection" class="card">
+    <div id="view-crosstab"></div>
+    <div id="view-pools" class="hidden"></div>
+    <div id="view-bracket" class="hidden">
+      <div class="row" style="margin-bottom:10px;">
+        <button onclick="zoomBracket(0.15)">Zoom +</button>
+        <button onclick="zoomBracket(-0.15)">Zoom -</button>
+        <button onclick="resetBracket()">Reset View</button>
+        <span class="status-bar">Drag to pan • Future rounds stay hidden until prior rounds finish.</span>
       </div>
-    </section>
+      <div id="bracketStage" class="bracket-stage">
+        <div id="bracketCanvas" class="bracket-canvas"></div>
+      </div>
+    </div>
+  </section>
 
-    <section id="viewPanel" class="card"></section>
+  <!-- REFEREE PORTAL -->
+  <section id="refereePanel" class="card hidden">
+    <h2 style="margin-top:0; color:var(--maroon);">Referee Scoring</h2>
+    <div class="grid-2">
+      <div>
+        <label>Round</label><br/>
+        <select id="refRound" style="width:100%;"></select>
+      </div>
+      <div>
+        <label>Team (current points hidden)</label><br/>
+        <select id="refTeam" style="width:100%;"></select>
+      </div>
+      <div>
+        <label>Points or Status</label><br/>
+        <div class="row">
+          <input id="refPoints" type="number" step="1" placeholder="Points" style="flex:1;" />
+          <label><input id="refDefault" type="checkbox" /> D (Default / DQ)</label>
+        </div>
+      </div>
+      <div class="row" style="align-items:flex-end;">
+        <button class="maroon" onclick="submitScore('referee')">Confirm Points</button>
+        <button id="refShuffleBtn" class="primary hidden" onclick="shuffleLadder()">Shuffle Ladder</button>
+      </div>
+    </div>
+    <div id="refMsg" class="status-bar"></div>
+  </section>
 
-    <section id="rolePanel" class="card"></section>
-  </main>
+  <!-- ADMIN PORTAL -->
+  <section id="adminPanel" class="card hidden">
+    <h2 style="margin-top:0; color:var(--maroon);">Admin Controls</h2>
 
-  <script src="app.js"></script>
+    <div class="grid-2">
+      <div class="card" style="margin:0;">
+        <h3 style="margin-top:0;">Create Competition</h3>
+        <div class="row" style="flex-direction:column; align-items:stretch;">
+          <input id="newCompName" placeholder="Competition name (e.g. Yr 8 Basketball)" />
+          <select id="newCompType" onchange="toggleFormatOptions()">
+            <option value="pool">Pool Play (8+ teams)</option>
+            <option value="single">Single Elimination (any teams)</option>
+            <option value="swiss">No Elimination / Swiss (any teams)</option>
+            <option value="ladder">Ladder / Pyramid (any teams)</option>
+          </select>
+          <div id="poolOpts" class="row">
+            <select id="poolFinalsMode">
+              <option value="finals">Just Finals (Semi & Final)</option>
+              <option value="tiered">Tiered Final Games</option>
+            </select>
+            <input id="poolCount" type="number" min="2" value="2" style="width:100px;" placeholder="Pools" />
+          </div>
+          <div id="swissOpts" class="hidden">
+            <input id="swissRounds" type="number" min="1" max="12" value="4" placeholder="Number of rounds" />
+          </div>
+          <div id="ladderOpts" class="hidden">
+            <select id="ladderStyle">
+              <option value="list">Ladder List</option>
+              <option value="pyramid">Pyramid Tiers</option>
+            </select>
+          </div>
+          <textarea id="newCompTeams" rows="4" placeholder="One team per line (Pool Play requires 8+)"></textarea>
+          <button class="maroon" onclick="createCompetition()">Create Competition</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0;">
+        <h3 style="margin-top:0;">Manage Active Competition & PINs</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <label><input id="adminLockRef" type="checkbox" onchange="toggleLockRef(this.checked)" /> Lock Referee edits after submission</label>
+          <button class="danger" onclick="deleteSelectedCompetition()">Delete Competition</button>
+        </div>
+        <h4>Admin Override Points</h4>
+        <div class="row" style="margin-bottom:12px;">
+          <select id="admRound"></select>
+          <select id="admTeam"></select>
+          <input id="admPoints" type="number" placeholder="Points" style="width:100px;" />
+          <label><input id="admDefault" type="checkbox" /> D</label>
+          <button class="primary" onclick="submitScore('admin')">Save Override</button>
+        </div>
+        <h4>Set Access Codes</h4>
+        <div class="row">
+          <input id="cfgRefCode" placeholder="Referee PIN" style="width:120px;" />
+          <input id="cfgAdmCode" placeholder="Admin PIN" style="width:120px;" />
+          <button onclick="saveCodes()">Save Codes</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <label><strong>Apps Script Web App URL:</strong>
+        <input id="apiUrlInput" style="width:min(520px, 100%);"https://script.google.com/macros/s/AKfycbyPdIi64g6gQtXvljYZlte6FLvEqlOWMHMXc2R-CNbXtInyqBL6aiT6h-dcO66zsQWO6Q/exec" />
+      </label>
+      <button onclick="saveApiUrl()">Save URL</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const STORAGE_KEY = 'pi_comp_state_v1';
+  const API_KEY = 'pi_apps_script_url_v1';
+
+  let state = {
+    settings: { refereeCode: '1212', adminCode: '8989' },
+    competitions: []
+  };
+  let selectedId = null;
+  let role = 'display';
+  let pendingRole = null;
+  let currentView = 'crosstab';
+  let scale = 1, panX = 0, panY = 0, dragging = false, dragStart = { x: 0, y: 0 };
+
+  function getApiUrl() {
+    return localStorage.getItem(API_KEY) || '';
+  }
+  function saveApiUrl() {
+    localStorage.setItem(API_KEY, document.getElementById('apiUrlInput').value.trim());
+    setStatus('Saved Apps Script URL.');
+  }
+  function setStatus(msg) {
+    document.getElementById('syncStatus').textContent = msg;
+  }
+
+  function loadLocal() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+    if (!state.settings) state.settings = { refereeCode: '1212', adminCode: '8989' };
+  }
+  function saveLocal() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  async function syncFromBackend() {
+    const url = getApiUrl();
+    if (!url) {
+      setStatus('Using local storage (add Apps Script URL in Admin to sync Google Sheets).');
+      renderAll();
+      return;
+    }
+    try {
+      setStatus('Syncing with Google Sheets...');
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.ok) {
+        state.settings = data.settings || state.settings;
+        state.competitions = data.competitions || [];
+        saveLocal();
+        setStatus('Synced with Google Sheets.');
+      }
+    } catch (e) {
+      setStatus('Sync failed; showing local cache.');
+    }
+    renderAll();
+  }
+
+  async function pushCompetition(comp) {
+    saveLocal();
+    const url = getApiUrl();
+    if (!url) return;
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'upsertCompetition', competition: comp })
+    });
+  }
+
+  async function pushDelete(id) {
+    saveLocal();
+    const url = getApiUrl();
+    if (!url) return;
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'deleteCompetition', id })
+    });
+  }
+
+  function switchRole(nextRole) {
+    role = nextRole;
+    ['display', 'referee', 'admin'].forEach(r => {
+      document.getElementById('nav-' + r).classList.toggle('active-tab', r === role);
+    });
+    document.getElementById('refereePanel').classList.toggle('hidden', role !== 'referee');
+    document.getElementById('adminPanel').classList.toggle('hidden', role !== 'admin');
+    renderAll();
+  }
+
+  function openAuth(targetRole) {
+    pendingRole = targetRole;
+    document.getElementById('authTitle').textContent = `${targetRole.toUpperCase()} Access Code`;
+    document.getElementById('authCodeInput').value = '';
+    document.getElementById('authError').textContent = '';
+    document.getElementById('authPanel').classList.remove('hidden');
+  }
+  function closeAuth() {
+    pendingRole = null;
+    document.getElementById('authPanel').classList.add('hidden');
+  }
+  function submitAuth() {
+    const code = document.getElementById('authCodeInput').value.trim();
+    const expected = pendingRole === 'admin' ? state.settings.adminCode : state.settings.refereeCode;
+    if (code === String(expected)) {
+      const target = pendingRole;
+      closeAuth();
+      switchRole(target);
+    } else {
+      document.getElementById('authError').textContent = 'Invalid access code.';
+    }
+  }
+
+  function toggleFormatOptions() {
+    const t = document.getElementById('newCompType').value;
+    document.getElementById('poolOpts').classList.toggle('hidden', t !== 'pool');
+    document.getElementById('swissOpts').classList.toggle('hidden', t !== 'swiss');
+    document.getElementById('ladderOpts').classList.toggle('hidden', t !== 'ladder');
+  }
+
+  function createCompetition() {
+    const name = document.getElementById('newCompName').value.trim();
+    const type = document.getElementById('newCompType').value;
+    const teams = document.getElementById('newCompTeams').value
+      .split('\n').map(s => s.trim()).filter(Boolean);
+
+    if (!name) return alert('Enter a competition name.');
+    if (type === 'pool' && teams.length < 8) {
+      return alert('Pool Play requires at least 8 teams.');
+    }
+    if (teams.length < 2) return alert('Enter at least 2 teams.');
+
+    const poolCount = Math.max(2, Number(document.getElementById('poolCount').value) || 2);
+    const pools = [];
+    if (type === 'pool') {
+      for (let i = 0; i < poolCount; i++) pools.push([]);
+      teams.forEach((t, idx) => pools[idx % poolCount].push(t));
+    }
+
+    const comp = {
+      id: 'comp_' + Date.now(),
+      name,
+      type,
+      teams,
+      pools,
+      finalsMode: document.getElementById('poolFinalsMode').value,
+      swissRounds: Math.max(1, Number(document.getElementById('swissRounds').value) || 4),
+      ladderStyle: document.getElementById('ladderStyle').value,
+      lockRefereeAfterEntry: false,
+      roundsCount: type === 'swiss' ? Math.max(1, Number(document.getElementById('swissRounds').value) || 4) : 3,
+      scores: {}, // key: `${round}|${team}` -> { points, defaulted, lockedByRef }
+      eliminated: [],
+      ladderOrder: [...teams],
+      bracketRounds: buildInitialBracket(teams, type)
+    };
+
+    state.competitions.push(comp);
+    selectedId = comp.id;
+    pushCompetition(comp);
+    renderAll();
+  }
+
+  function buildInitialBracket(teams, type) {
+    if (type === 'ladder') return [];
+    const rounds = [];
+    const r1 = [];
+    for (let i = 0; i < teams.length; i += 2) {
+      r1.push({ a: teams[i], b: teams[i + 1] || 'BYE', winner: teams[i + 1] ? null : teams[i] });
+    }
+    rounds.push(r1);
+    return rounds;
+  }
+
+  function deleteSelectedCompetition() {
+    if (!selectedId) return;
+    state.competitions = state.competitions.filter(c => c.id !== selectedId);
+    const delId = selectedId;
+    selectedId = state.competitions[0]?.id || null;
+    pushDelete(delId);
+    renderAll();
+  }
+
+  function toggleLockRef(checked) {
+    const c = currentComp();
+    if (!c) return;
+    c.lockRefereeAfterEntry = checked;
+    pushCompetition(c);
+  }
+
+  async function saveCodes() {
+    const refCode = document.getElementById('cfgRefCode').value.trim() || state.settings.refereeCode;
+    const admCode = document.getElementById('cfgAdmCode').value.trim() || state.settings.adminCode;
+    state.settings = { refereeCode: refCode, adminCode: admCode };
+    saveLocal();
+    const url = getApiUrl();
+    if (url) {
+      await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveSettings', refereeCode: refCode, adminCode: admCode })
+      });
+    }
+    alert('Codes updated.');
+  }
+
+  function currentComp() {
+    return state.competitions.find(c => c.id === selectedId) || state.competitions[0] || null;
+  }
+
+  function selectCompetition(id) {
+    selectedId = id;
+    renderAll();
+  }
+
+  function submitScore(actor) {
+    const c = currentComp();
+    if (!c) return;
+    const isAdmin = actor === 'admin';
+    const round = Number(document.getElementById(isAdmin ? 'admRound' : 'refRound').value);
+    const team = document.getElementById(isAdmin ? 'admTeam' : 'refTeam').value;
+    const pts = Number(document.getElementById(isAdmin ? 'admPoints' : 'refPoints').value) || 0;
+    const defaulted = document.getElementById(isAdmin ? 'admDefault' : 'refDefault').checked;
+
+    const key = `${round}|${team}`;
+    const existing = c.scores[key];
+    if (!isAdmin && c.lockRefereeAfterEntry && existing && existing.lockedByRef) {
+      document.getElementById('refMsg').textContent = 'Locked: only Admin can change already-submitted points.';
+      return;
+    }
+
+    c.scores[key] = {
+      points: defaulted ? 0 : pts,
+      defaulted,
+      lockedByRef: !isAdmin ? true : (existing?.lockedByRef || false)
+    };
+
+    if (defaulted && !c.eliminated.includes(team)) {
+      c.eliminated.push(team);
+    }
+
+    recalculateProgression(c, round);
+    pushCompetition(c);
+    if (!isAdmin) document.getElementById('refMsg').textContent = `Confirmed entry for ${team} in Round ${round}.`;
+    renderAll();
+  }
+
+  function shuffleLadder() {
+    const c = currentComp();
+    if (!c || c.type !== 'ladder') return;
+    const entries = c.ladderOrder.map(team => {
+      const latest = Object.entries(c.scores)
+        .filter(([k]) => k.endsWith('|' + team))
+        .map(([, v]) => v).pop();
+      return { team, points: latest?.points ?? 0, defaulted: !!latest?.defaulted };
+    });
+    // Defaulted teams drop to the bottom; submitted teams sort by points descending
+    entries.sort((a, b) => {
+      if (a.defaulted !== b.defaulted) return a.defaulted ? 1 : -1;
+      return b.points - a.points;
+    });
+    c.ladderOrder = entries.map(e => e.team);
+    pushCompetition(c);
+    renderAll();
+  }
+
+  function recalculateProgression(c, round) {
+    const active = c.teams.filter(t => !c.eliminated.includes(t));
+    const totals = active.map(t => ({
+      team: t,
+      pts: Object.entries(c.scores)
+        .filter(([k, v]) => k.startsWith(round + '|') || (!v.defaulted && k.endsWith('|' + t)))
+        .reduce((sum, [, v]) => sum + (v.defaulted ? 0 : v.points), 0)
+    })).sort((a, b) => b.pts - a.pts);
+
+    // Build next bracket column only if current column has all games resolved
+    const colIdx = round - 1;
+    const col = c.bracketRounds[colIdx];
+    if (col && c.type !== 'ladder') {
+      const winners = col.map(m => {
+        if (m.a === 'BYE') return c.eliminated.includes(m.b) ? null : m.b;
+        if (m.b === 'BYE') return c.eliminated.includes(m.a) ? null : m.a;
+        const sa = c.scores[`${round}|${m.a}`];
+        const sb = c.scores[`${round}|${m.b}`];
+        if (sa?.defaulted && !sb?.defaulted) return m.b;
+        if (sb?.defaulted && !sa?.defaulted) return m.a;
+        if (sa && sb) return sa.points >= sb.points ? m.a : m.b;
+        return null;
+      });
+      if (winners.every(Boolean) && winners.length > 1) {
+        const nextCol = [];
+        for (let i = 0; i < winners.length; i += 2) {
+          nextCol.push({ a: winners[i], b: winners[i + 1] || 'BYE', winner: null });
+        }
+        c.bracketRounds[round] = nextCol;
+        c.roundsCount = Math.max(c.roundsCount, round + 1);
+      }
+    }
+
+    // Swiss / close-point pairing hint stored for display
+    c.nextPairings = [];
+    for (let i = 0; i < totals.length; i += 2) {
+      c.nextPairings.push([totals[i]?.team, totals[i + 1]?.team || 'BYE']);
+    }
+  }
+
+  function setView(v) {
+    currentView = v;
+    ['crosstab', 'pools', 'bracket'].forEach(id => {
+      document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
+    });
+    renderViews();
+  }
+
+  function renderAll() {
+    const sel = document.getElementById('compSelect');
+    sel.innerHTML = state.competitions.map(c =>
+      `<option value="${c.id}" ${c.id === currentComp()?.id ? 'selected' : ''}>${c.name}</option>`
+    ).join('');
+
+    const c = currentComp();
+    document.getElementById('compMeta').textContent = c
+      ? `${c.type.toUpperCase()} • ${c.teams.length} teams`
+      : 'No competitions';
+
+    document.getElementById('apiUrlInput').value = getApiUrl();
+    document.getElementById('cfgRefCode').value = state.settings.refereeCode;
+    document.getElementById('cfgAdmCode').value = state.settings.adminCode;
+
+    if (c) {
+      document.getElementById('adminLockRef').checked = !!c.lockRefereeAfterEntry;
+      document.getElementById('refShuffleBtn').classList.toggle('hidden', c.type !== 'ladder');
+
+      const rounds = Array.from({ length: c.roundsCount || 3 }, (_, i) => i + 1);
+      const roundOpts = rounds.map(r => `<option value="${r}">Round ${r}</option>`).join('');
+      const teamOpts = c.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+
+      document.getElementById('refRound').innerHTML = roundOpts;
+      document.getElementById('admRound').innerHTML = roundOpts;
+      document.getElementById('refTeam').innerHTML = teamOpts;
+      document.getElementById('admTeam').innerHTML = teamOpts;
+    }
+
+    renderViews();
+  }
+
+  function renderViews() {
+    const c = currentComp();
+    if (!c) {
+      document.getElementById('view-crosstab').innerHTML = '<p>Create a competition in Admin mode to begin.</p>';
+      return;
+    }
+    renderCrossTable(c);
+    renderPools(c);
+    renderBracket(c);
+  }
+
+  function renderCrossTable(c) {
+    const rounds = Array.from({ length: c.roundsCount || 3 }, (_, i) => i + 1);
+    let html = '<div class="table-wrap"><table><thead><tr><th>Team</th>';
+    rounds.forEach(r => html += `<th>R${r}</th>`);
+    if (role === 'admin') html += '<th>Total</th>';
+    html += '<th>Status</th></tr></thead><tbody>';
+
+    const order = c.type === 'ladder' ? c.ladderOrder : c.teams;
+    order.forEach(team => {
+      const isDef = c.eliminated.includes(team);
+      let total = 0;
+      html += `<tr><td class="team-cell">${team}</td>`;
+      rounds.forEach(r => {
+        const entry = c.scores[`${r}|${team}`];
+        if (!entry) {
+          html += '<td>—</td>';
+        } else if (entry.defaulted) {
+          html += '<td><span class="pill def">D</span></td>';
+        } else {
+          total += entry.points;
+          html += `<td>${entry.points}</td>`;
+        }
+      });
+      if (role === 'admin') html += `<td><strong>${total}</strong></td>`;
+      html += `<td>${isDef ? '<span class="pill def">Defaulted</span>' : '<span class="pill grey">Active</span>'}</td></tr>`;
+    });
+    html += '</tbody></table></div>';
+    document.getElementById('view-crosstab').innerHTML = html;
+  }
+
+  function renderPools(c) {
+    const el = document.getElementById('view-pools');
+    if (c.type === 'ladder') {
+      if (c.ladderStyle === 'pyramid') {
+        let idx = 0, tier = 1, html = '';
+        while (idx < c.ladderOrder.length) {
+          html += '<div class="pyramid-tier">';
+          for (let i = 0; i < tier && idx < c.ladderOrder.length; i++, idx++) {
+            html += `<div class="pyramid-node">${idx + 1}. ${c.ladderOrder[idx]}</div>`;
+          }
+          html += '</div>';
+          tier++;
+        }
+        el.innerHTML = html;
+      } else {
+        el.innerHTML = '<ol>' + c.ladderOrder.map(t => `<li><strong>${t}</strong></li>`).join('') + '</ol>';
+      }
+      return;
+    }
+    if (c.type === 'pool' && c.pools?.length) {
+      el.innerHTML = '<div class="grid-2">' + c.pools.map((p, i) =>
+        `<div class="card"><h4>Pool ${i + 1} (${c.finalsMode === 'tiered' ? 'Tiered Finals' : 'Semi & Final'})</h4><ul>${p.map(t => `<li>${t}</li>`).join('')}</ul></div>`
+      ).join('') + '</div>';
+      return;
+    }
+    const pairs = c.nextPairings || [];
+    el.innerHTML = '<h4>Next Close-Points Pairings</h4><ul>' +
+      pairs.map(([a, b]) => `<li><strong>${a}</strong> vs <strong>${b}</strong></li>`).join('') + '</ul>';
+  }
+
+  function renderBracket(c) {
+    const canvas = document.getElementById('bracketCanvas');
+    if (!c.bracketRounds?.length) {
+      canvas.innerHTML = '<div class="match-box">Bracket view applies to Pool Play & Single Elimination.</div>';
+      return;
+    }
+    canvas.innerHTML = c.bracketRounds.map((col, idx) => {
+      const label = idx === c.bracketRounds.length - 1 && c.type === 'pool'
+        ? (c.finalsMode === 'tiered' ? 'Tiered Final' : 'Final / Semi')
+        : `Round ${idx + 1}`;
+      return `<div class="bracket-col"><h4>${label}</h4>` +
+        col.map(m => `<div class="match-box"><div>${m.a}</div><div>vs</div><div>${m.b}</div></div>`).join('') +
+        '</div>';
+    }).join('');
+    applyTransform();
+  }
+
+  function zoomBracket(delta) {
+    scale = Math.max(0.5, Math.min(2.2, scale + delta));
+    applyTransform();
+  }
+  function resetBracket() {
+    scale = 1; panX = 0; panY = 0;
+    applyTransform();
+  }
+  function applyTransform() {
+    document.getElementById('bracketCanvas').style.transform =
+      `translate(${panX}px, ${panY}px) scale(${scale})`;
+  }
+
+  const stage = document.getElementById('bracketStage');
+  stage.addEventListener('pointerdown', e => {
+    dragging = true;
+    dragStart = { x: e.clientX - panX, y: e.clientY - panY };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    panX = e.clientX - dragStart.x;
+    panY = e.clientY - dragStart.y;
+    applyTransform();
+  });
+  window.addEventListener('pointerup', () => dragging = false);
+
+  // Seed a demo competition on first load so Display is immediately usable
+  loadLocal();
+  if (!state.competitions.length) {
+    state.competitions.push({
+      id: 'demo_pool',
+      name: 'Yr 7 Netball Pool Play',
+      type: 'pool',
+      teams: ['Tui', 'Kereru', 'Pukeko', 'Ruru', 'Kea', 'Kiwi', 'Weka', 'Kaka'],
+      pools: [
+        ['Tui', 'Pukeko', 'Kea', 'Weka'],
+        ['Kereru', 'Ruru', 'Kiwi', 'Kaka']
+      ],
+      finalsMode: 'finals',
+      ladderOrder: ['Tui', 'Kereru', 'Pukeko', 'Ruru', 'Kea', 'Kiwi', 'Weka', 'Kaka'],
+      roundsCount: 2,
+      scores: {},
+      eliminated: [],
+      lockRefereeAfterEntry: false,
+      bracketRounds: [
+        [
+          { a: 'Tui', b: 'Kereru' },
+          { a: 'Pukeko', b: 'Ruru' },
+          { a: 'Kea', b: 'Kiwi' },
+          { a: 'Weka', b: 'Kaka' }
+        ]
+      ]
+    });
+    saveLocal();
+  }
+  selectedId = state.competitions[0].id;
+  syncFromBackend();
+</script>
 </body>
 </html>
