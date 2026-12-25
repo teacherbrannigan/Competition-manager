@@ -83,6 +83,10 @@
         <button id="btnRefresh" onclick="refreshFromStorage()" class="rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20 sm:text-sm">
           Refresh
         </button>
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-black/20 px-2.5 py-2 text-xs font-semibold text-amber-100" title="Auto-refresh every 15 seconds when a Web App URL is configured">
+          <input id="autoRefreshToggle" type="checkbox" onchange="toggleAutoRefresh(this.checked)" class="h-3.5 w-3.5 rounded accent-piGold" />
+          <span>Auto 15s</span>
+        </label>
       </div>
     </div>
   </header>
@@ -103,7 +107,7 @@
         </span>
       </div>
       <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
-        <span id="storageStatus" class="rounded-full bg-slate-200 px-3 py-1">Local State</span>
+        <span id="storageStatus" class="rounded-full bg-slate-200 px-3 py-1">Offline-Local</span>
         <button id="btnLockIndicator" class="hidden rounded-full bg-amber-100 px-3 py-1 text-amber-900"></button>
       </div>
     </section>
@@ -251,7 +255,7 @@
       <div class="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 md:grid-cols-4">
         <div class="md:col-span-2">
           <label for="appsScriptUrl" class="mb-1 block text-xs font-bold uppercase text-slate-600">Google Apps Script Web App URL (Admin Only)</label>
-          <input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+          <input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycbzjOn60fgTCBNn2I8vSQxJtfppCk6oitoQuec5bRAGHjvT52upBZRFT8DakL8foWmLCnA/exec"w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
         </div>
         <div>
           <label for="refPassInput" class="mb-1 block text-xs font-bold uppercase text-slate-600">Referee Passcode</label>
@@ -320,11 +324,11 @@
   <div id="scriptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
     <div class="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border-2 border-piGold bg-white p-6 text-slate-900 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 class="text-lg font-extrabold text-piMaroon">Google Apps Script Backend (Code.gs)</h3>
+        <h3 class="text-lg font-extrabold text-piMaroon">Built-In Google Apps Script Backend (Code.gs)</h3>
         <button onclick="closeScriptModal()" class="rounded-lg bg-slate-200 px-3 py-1 text-sm font-bold">Close</button>
       </div>
       <p class="mt-2 text-xs text-slate-600">
-        Deploy as a Web App (Execute as: Me, Who has access: Anyone). Paste the URL in Admin settings.
+        In Apps Script, click <strong>Deploy &gt; New deployment &gt; Web app</strong>, set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then paste the <code>/exec</code> URL into Admin Settings (or bake it into <code>DEFAULT_APPS_SCRIPT_URL</code> below).
       </p>
       <pre id="appsScriptCode" class="mt-3 flex-1 overflow-auto rounded-xl bg-slate-900 p-4 text-xs text-amber-200"></pre>
       <div class="mt-4 flex justify-end gap-2">
@@ -335,25 +339,83 @@
 
   <script>
     const STORAGE_KEY = 'pi_comp_manager_v1';
+    const SCRIPT_URL_KEY = 'pi_comp_script_url_v1';
+
+    // Replace with your deployed Google Apps Script /exec URL so all devices connect automatically
+    /* __BAKED_SCRIPT_URL_START__ */
+    const DEFAULT_APPS_SCRIPT_URL = '';
+    /* __BAKED_SCRIPT_URL_END__ */
+
+    // Built-in Google Apps Script backend source (copy into Code.gs in your Google Sheet)
     const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('State') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('State');
-  const raw = sheet.getRange('A1').getValue();
-  return ContentService.createTextOutput(raw || JSON.stringify({ ok: true, state: null }))
+  const callback = e && e.parameter && e.parameter.callback
+    ? String(e.parameter.callback).replace(/[^a-zA-Z0-9_]/g, '')
+    : '';
+  const stateObj = readStoredState_();
+  const payload = JSON.stringify({ ok: true, state: stateObj });
+
+  if (callback) {
+    return ContentService.createTextOutput(callback + '(' + payload + ')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(payload)
     .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  const payload = JSON.parse(e.postData.contents || '{}');
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('State') || SpreadsheetApp.getActiveSpreadsheet().insertSheet('State');
-  sheet.getRange('A1').setValue(JSON.stringify(payload.state));
-  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+  let bodyText = '';
+  if (e && e.postData && typeof e.postData.contents === 'string') {
+    bodyText = e.postData.contents;
+  } else if (e && e.parameter && e.parameter.payload) {
+    bodyText = String(e.parameter.payload);
+  }
+
+  let parsed = {};
+  try {
+    parsed = bodyText ? JSON.parse(bodyText) : {};
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Invalid JSON' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const incoming = parsed.state || parsed;
+  if (!incoming || typeof incoming !== 'object') {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Missing state' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const serialized = JSON.stringify(incoming);
+  PropertiesService.getScriptProperties().setProperty('PI_COMP_STATE', serialized);
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('State') || ss.insertSheet('State');
+  sheet.getRange('A1').setValue('updatedAt');
+  sheet.getRange('B1').setValue(new Date().toISOString());
+  sheet.getRange('A2').setValue('stateJson');
+  sheet.getRange('B2').setValue(serialized);
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: new Date().toISOString() }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function readStoredState_() {
+  const props = PropertiesService.getScriptProperties().getProperty('PI_COMP_STATE');
+  if (props) {
+    try { return JSON.parse(props); } catch (err) {}
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('State');
+  if (!sheet) return null;
+  const raw = sheet.getRange('B2').getValue();
+  if (!raw) return null;
+  try { return JSON.parse(String(raw)); } catch (err) { return null; }
 }`;
 
     const DEFAULT_STATE = {
       mode: 'observer',
       activeCompetitionId: 'comp-pool-1',
       activeTab: 'crosstable',
+      updatedAt: 0,
       settings: {
         refereePasscode: '1212',
         adminPasscode: '8989',
@@ -369,8 +431,8 @@ function doPost(e) {
           roundsCount: 3,
           teams: ['Kauri', 'Rimu', 'Tawa', 'Totara', 'Matai', 'Pohutukawa', 'Miro', 'Nikau'],
           defaults: [],
-          scores: {}, // key: `${round}|${team}|${opponent}` -> points
-          submittedLocks: {}, // key: `${round}|${team}` -> true
+          scores: {},
+          submittedLocks: {},
           ladderStats: {},
           bracketRounds: [
             [
@@ -411,485 +473,271 @@ function doPost(e) {
     let panY = 20;
     let isPanning = false;
     let panStart = { x: 0, y: 0 };
+    let autoRefreshTimer = null;
+    let isSyncing = false;
+
+    function cloneDefaultState() {
+      if (typeof structuredClone === 'function') return structuredClone(DEFAULT_STATE);
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function getConfiguredScriptUrl() {
+      const fromState = (state && state.settings && state.settings.appsScriptUrl)
+        ? state.settings.appsScriptUrl.trim()
+        : '';
+      if (fromState) return fromState;
+      try {
+        const localUrl = (localStorage.getItem(SCRIPT_URL_KEY) || '').trim();
+        if (localUrl) return localUrl;
+      } catch (err) {}
+      return (typeof DEFAULT_APPS_SCRIPT_URL === 'string' ? DEFAULT_APPS_SCRIPT_URL.trim() : '');
+    }
+
+    function saveConfiguredScriptUrl(url) {
+      try {
+        if (url) localStorage.setItem(SCRIPT_URL_KEY, url);
+        else localStorage.removeItem(SCRIPT_URL_KEY);
+      } catch (err) {}
+    }
 
     function loadState() {
+      let savedUrl = '';
+      try { savedUrl = (localStorage.getItem(SCRIPT_URL_KEY) || '').trim(); } catch (err) {}
+      const fallbackUrl = savedUrl || (typeof DEFAULT_APPS_SCRIPT_URL === 'string' ? DEFAULT_APPS_SCRIPT_URL.trim() : '');
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(saved) };
+        if (!saved) {
+          const base = cloneDefaultState();
+          base.settings.appsScriptUrl = fallbackUrl;
+          return base;
+        }
+        const parsed = JSON.parse(saved);
+        const def = cloneDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          settings: {
+            ...def.settings,
+            ...(parsed.settings || {}),
+            appsScriptUrl: (parsed.settings && parsed.settings.appsScriptUrl) || fallbackUrl
+          }
+        };
       } catch (err) {
         console.error('Failed to load state:', err);
-        return structuredClone(DEFAULT_STATE);
+        const base = cloneDefaultState();
+        base.settings.appsScriptUrl = fallbackUrl;
+        return base;
       }
     }
 
     function saveLocalState() {
       try {
+        saveConfiguredScriptUrl((state.settings.appsScriptUrl || '').trim());
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
         console.error('Failed to save state:', err);
       }
     }
 
+    function buildSharedPayload() {
+      return {
+        updatedAt: Date.now(),
+        activeCompetitionId: state.activeCompetitionId,
+        settings: {
+          refereePasscode: state.settings.refereePasscode || '1212',
+          adminPasscode: state.settings.adminPasscode || '8989',
+          lockRefereeEdits: Boolean(state.settings.lockRefereeEdits),
+          updatedAt: Date.now()
+        },
+        competitions: state.competitions
+      };
+    }
+
     async function persistState(comp = null) {
+      state.updatedAt = Date.now();
       saveLocalState();
-      const url = state.settings.appsScriptUrl?.trim();
-      if (!url) return;
+      const url = getConfiguredScriptUrl();
+      if (!url) {
+        setStorageStatus('Offline-Local');
+        return;
+      }
+
+      isSyncing = true;
+      setStorageStatus('Syncing');
       try {
+        const payload = JSON.stringify({
+          state: buildSharedPayload(),
+          competition: comp
+        });
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ state, competition: comp })
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
         });
-        setStorageStatus('Apps Script Sent');
+        setTimeout(() => {
+          fetchRemoteState({ silent: true, fromWriteCheck: true });
+        }, 700);
       } catch (err) {
         console.error('Apps Script write failed:', err);
-        setStorageStatus('Local Fallback');
+        isSyncing = false;
+        setStorageStatus('Error');
+        showToast('Could not send update to Google Sheet; saved locally.', 'error');
       }
     }
 
+    function fetchRemoteJsonp(url, timeoutMs = 8000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__piSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const sep = url.includes('?') ? '&' : '?';
+        const script = document.createElement('script');
+        let done = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (err) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.src = `${url}${sep}callback=${cbName}&_t=${Date.now()}`;
+        script.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('JSONP script load error'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchRemoteState(options = {}) {
+      const { silent = false, fromWriteCheck = false } = options;
+      const url = getConfiguredScriptUrl();
+      if (!url) {
+        setStorageStatus('Offline-Local');
+        return false;
+      }
+
+      isSyncing = true;
+      setStorageStatus('Syncing');
+
+      let remoteData = null;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          remoteData = await res.json();
+        }
+      } catch (fetchErr) {
+        try {
+          remoteData = await fetchRemoteJsonp(url);
+        } catch (jsonpErr) {
+          console.error('Remote fetch & JSONP failed:', fetchErr, jsonpErr);
+          isSyncing = false;
+          setStorageStatus('Error');
+          if (!silent) showToast('Could not reach Google Sheet; showing cached state.', 'error');
+          return false;
+        }
+      }
+
+      isSyncing = false;
+      const remoteState = remoteData && (remoteData.state || remoteData);
+
+      if (!remoteState || !Array.isArray(remoteState.competitions)) {
+        setStorageStatus('Synced (Empty Sheet)');
+        if (!silent) showToast('Sheet empty — create a competition in Admin.', 'info');
+        return false;
+      }
+
+      const localMode = state.mode;
+      const localTab = state.activeTab;
+      const localUrl = getConfiguredScriptUrl();
+
+      state.competitions = remoteState.competitions;
+      state.updatedAt = remoteState.updatedAt || Date.now();
+      if (remoteState.activeCompetitionId) {
+        const exists = state.competitions.some(c => c.id === remoteState.activeCompetitionId);
+        state.activeCompetitionId = exists ? remoteState.activeCompetitionId : (state.competitions[0]?.id || '');
+      } else {
+        state.activeCompetitionId = state.competitions[0]?.id || '';
+      }
+
+      const remoteSettings = remoteState.settings || {};
+      state.settings = {
+        refereePasscode: remoteSettings.refereePasscode || state.settings.refereePasscode || '1212',
+        adminPasscode: remoteSettings.adminPasscode || state.settings.adminPasscode || '8989',
+        lockRefereeEdits: Boolean(remoteSettings.lockRefereeEdits),
+        appsScriptUrl: localUrl
+      };
+      state.mode = localMode;
+      state.activeTab = localTab;
+
+      saveLocalState();
+      setStorageStatus('Synced');
+      renderAll();
+      if (!silent && !fromWriteCheck) {
+        showToast('Refreshed latest data from Google Sheet.', 'success');
+      }
+      return true;
+    }
+
     async function refreshFromStorage() {
-      const url = state.settings.appsScriptUrl?.trim();
+      const url = getConfiguredScriptUrl();
       if (!url) {
         renderAll();
-        showToast('Refreshed from local storage.', 'info');
+        setStorageStatus('Offline-Local');
+        showToast('Refreshed local state (no Web App URL set in Admin).', 'info');
         return;
       }
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data && data.competitions) {
-          state.competitions = data.competitions;
-          saveLocalState();
-          setStorageStatus('Sheet Refreshed');
-          showToast('Refreshed latest data from Google Sheet.', 'success');
-        } else {
-          showToast('Connected to sheet; using current local state.', 'info');
-        }
-      } catch (err) {
-        console.error(err);
-        setStorageStatus('Local Fallback');
-        showToast('Could not fetch sheet; showing local state.', 'error');
+      await fetchRemoteState({ silent: false });
+    }
+
+    function toggleAutoRefresh(enabled) {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
       }
-      renderAll();
+      if (enabled) {
+        autoRefreshTimer = setInterval(() => {
+          if (!isSyncing && getConfiguredScriptUrl()) {
+            fetchRemoteState({ silent: true });
+          }
+        }, 15000);
+        showToast('Auto-refresh enabled (every 15s).', 'info');
+      } else {
+        showToast('Auto-refresh turned off.', 'info');
+      }
     }
 
     function setStorageStatus(label) {
       const el = document.getElementById('storageStatus');
-      if (el) el.textContent = label;
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const div = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-900 text-white border-piGold',
-        success: 'bg-emerald-900 text-emerald-50 border-emerald-400',
-        error: 'bg-red-900 text-red-50 border-red-400'
-      };
-      div.className = `rounded-xl border-l-4 px-4 py-3 text-sm font-semibold shadow-xl ${colors[type] || colors.info}`;
-      div.textContent = message;
-      container.appendChild(div);
-      setTimeout(() => div.remove(), 3500);
-    }
-
-    function showConfirmModal(title, message, buttons) {
-      const modal = document.getElementById('confirmModal');
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
-      const actions = document.getElementById('confirmActions');
-      actions.innerHTML = '';
-      buttons.forEach(btn => {
-        const el = document.createElement('button');
-        el.textContent = btn.label;
-        el.className = btn.className;
-        el.onclick = () => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          if (btn.onClick) btn.onClick();
-        };
-        actions.appendChild(el);
-      });
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function requestMode(targetMode) {
-      if (targetMode === 'observer') {
-        state.mode = 'observer';
-        saveLocalState();
-        renderAll();
-        return;
-      }
-      pendingMode = targetMode;
-      document.getElementById('passcodeTitle').textContent =
-        targetMode === 'admin' ? 'Admin Passcode Required' : 'Referee Passcode Required';
-      document.getElementById('passcodeSubtitle').textContent =
-        targetMode === 'admin' ? 'Default passcode: 8989' : 'Default passcode: 1212';
-      document.getElementById('passcodeInput').value = '';
-      const modal = document.getElementById('passcodeModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('passcodeInput').focus();
-    }
-
-    function closePasscodeModal() {
-      pendingMode = null;
-      const modal = document.getElementById('passcodeModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function verifyPasscode(e) {
-      e.preventDefault();
-      const input = document.getElementById('passcodeInput').value.trim();
-      const expected = pendingMode === 'admin'
-        ? state.settings.adminPasscode
-        : state.settings.refereePasscode;
-      if (input === expected) {
-        state.mode = pendingMode;
-        closePasscodeModal();
-        saveLocalState();
-        renderAll();
-        showToast(`Switched to ${state.mode.toUpperCase()} mode.`, 'success');
-      } else {
-        showToast('Incorrect passcode.', 'error');
-      }
-    }
-
-    function getActiveCompetition() {
-      return state.competitions.find(c => c.id === state.activeCompetitionId) || state.competitions[0] || null;
-    }
-
-    function selectCompetition(id) {
-      state.activeCompetitionId = id;
-      saveLocalState();
-      renderAll();
-    }
-
-    function setViewTab(tab) {
-      state.activeTab = tab;
-      saveLocalState();
-      renderVisualization();
-      updateTabStyles();
-    }
-
-    function updateTabStyles() {
-      const map = {
-        crosstable: 'tabCrossTable',
-        pooldraw: 'tabPoolDraw',
-        bracket: 'tabBracket'
-      };
-      Object.entries(map).forEach(([key, id]) => {
-        const el = document.getElementById(id);
-        if (state.activeTab === key) {
-          el.className = 'view-tab rounded-xl border border-piMaroon bg-piMaroon px-4 py-2.5 text-sm font-bold text-piGold shadow';
-        } else {
-          el.className = 'view-tab rounded-xl border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-200';
-        }
-      });
-    }
-
-    function applyThemeByMode() {
-      document.body.classList.remove('mode-observer', 'mode-referee', 'mode-admin');
-      document.body.classList.add(`mode-${state.mode}`);
-
-      const badge = document.getElementById('modeBadge');
-      const desc = document.getElementById('modeDescription');
-      const refPanel = document.getElementById('refereePanel');
-      const adminPanel = document.getElementById('adminPanel');
-      const lockInd = document.getElementById('btnLockIndicator');
-
-      refPanel.classList.add('hidden');
-      adminPanel.classList.add('hidden');
-
-      if (state.mode === 'observer') {
-        badge.textContent = 'Display Mode';
-        badge.className = 'rounded-lg bg-piMaroon px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-piGold';
-        desc.textContent = 'Papatoetoe Intermediate maroon & gold observer view.';
-      } else if (state.mode === 'referee') {
-        badge.textContent = 'Referee Mode';
-        badge.className = 'rounded-lg bg-slate-700 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white';
-        desc.textContent = 'Grey referee console — blind scoring enabled (current team points hidden).';
-        refPanel.classList.remove('hidden');
-      } else {
-        badge.textContent = 'Admin Mode';
-        badge.className = 'rounded-lg bg-amber-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-slate-950';
-        desc.textContent = 'Gold admin console — manage competitions, lock rules, passcodes & Apps Script URL.';
-        adminPanel.classList.remove('hidden');
-      }
-
-      if (state.settings.lockRefereeEdits) {
-        lockInd.textContent = 'Referee Edit Lock ON';
-        lockInd.classList.remove('hidden');
-      } else {
-        lockInd.classList.add('hidden');
-      }
-    }
-
-    function populateSelectors() {
-      const compSelect = document.getElementById('competitionSelect');
-      compSelect.innerHTML = state.competitions.map(c =>
-        `<option value="${c.id}" ${c.id === state.activeCompetitionId ? 'selected' : ''}>${escapeHtml(c.name)} (${c.format.toUpperCase()})</option>`
-      ).join('');
-
-      const comp = getActiveCompetition();
-      if (!comp) return;
-
-      const roundSel = document.getElementById('scoreRound');
-      const roundsCount = comp.roundsCount || 4;
-      roundSel.innerHTML = Array.from({ length: roundsCount }, (_, i) =>
-        `<option value="${i + 1}">Round ${i + 1}</option>`
-      ).join('');
-
-      const activeTeams = comp.teams.filter(t => t !== 'Rest' && !comp.defaults.includes(t));
-      const teamSel = document.getElementById('scoreTeam');
-      const oppSel = document.getElementById('scoreOpponent');
-      teamSel.innerHTML = activeTeams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-      oppSel.innerHTML = `<option value="">None / Solo Entry</option>` +
-        activeTeams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
-
-      const shuffleBar = document.getElementById('ladderShuffleBar');
-      shuffleBar.classList.toggle('hidden', comp.format !== 'ladder');
-      shuffleBar.classList.toggle('flex', comp.format === 'ladder');
-
-      const refLockBadge = document.getElementById('refLockBadge');
-      refLockBadge.classList.toggle('hidden', !state.settings.lockRefereeEdits);
-
-      // Sync Admin inputs
-      document.getElementById('appsScriptUrl').value = state.settings.appsScriptUrl || '';
-      document.getElementById('refPassInput').value = state.settings.refereePasscode || '1212';
-      document.getElementById('adminPassInput').value = state.settings.adminPasscode || '8989';
-      document.getElementById('lockRefereeEdits').checked = Boolean(state.settings.lockRefereeEdits);
-    }
-
-    function handleScoreSubmit(e) {
-      e.preventDefault();
-      const comp = getActiveCompetition();
-      if (!comp) return;
-
-      const round = Number(document.getElementById('scoreRound').value);
-      const team = document.getElementById('scoreTeam').value;
-      const opponent = document.getElementById('scoreOpponent').value;
-      const isDefault = document.getElementById('scoreDefault').checked;
-      const points = Number(document.getElementById('scorePoints').value || 0);
-
-      const lockKey = `${round}|${team}`;
-      if (state.mode === 'referee' && state.settings.lockRefereeEdits && comp.submittedLocks[lockKey]) {
-        showToast('Locked: Admin must modify previously submitted referee points.', 'error');
-        return;
-      }
-
-      if (isDefault) {
-        if (!comp.defaults.includes(team)) comp.defaults.push(team);
-        comp.submittedLocks[lockKey] = true;
-        if (comp.format === 'ladder') {
-          ensureLadderStat(comp, team).shuffled = true;
-        }
-        recalculateNextRound(comp);
-        persistState(comp);
-        renderAll();
-        showConfirmModal(
-          'Team Defaulted (D)',
-          `${team} has been marked as Defaulted/Disqualified and removed from future rounds.`,
-          [{ label: 'OK', className: 'rounded-xl bg-piMaroon px-4 py-2 text-sm font-bold text-piGold' }]
-        );
-        return;
-      }
-
-      const scoreKey = opponent ? `${round}|${team}|${opponent}` : `${round}|${team}|SELF`;
-      comp.scores[scoreKey] = points;
-      comp.submittedLocks[lockKey] = true;
-
-      if (comp.format === 'ladder') {
-        const stat = ensureLadderStat(comp, team);
-        stat.points += points;
-        stat.wins += points >= 3 ? 1 : 0;
-        stat.draws += points === 1 ? 1 : 0;
-        stat.losses += points === 0 ? 1 : 0;
-        stat.shuffled = true;
-      }
-
-      recalculateNextRound(comp);
-      persistState(comp);
-      renderAll();
-      document.getElementById('scorePoints').value = '';
-      document.getElementById('scoreDefault').checked = false;
-      showToast(`Confirmed ${points} pts for ${team} in Round ${round}.`, 'success');
-    }
-
-    function ensureLadderStat(comp, team) {
-      if (!comp.ladderStats) comp.ladderStats = {};
-      if (!comp.ladderStats[team]) {
-        comp.ladderStats[team] = { wins: 0, draws: 0, losses: 0, points: 0, shuffled: false };
-      }
-      return comp.ladderStats[team];
-    }
-
-    function shuffleLadder() {
-      const comp = getActiveCompetition();
-      if (!comp || comp.format !== 'ladder') return;
-      const eligible = comp.teams.filter(t => t !== 'Rest');
-      const toShuffle = eligible.filter(t => {
-        const st = comp.ladderStats?.[t];
-        return comp.defaults.includes(t) || (st && (st.shuffled || st.points > 0));
-      });
-      const untouched = eligible.filter(t => !toShuffle.includes(t));
-
-      // Sort eligible by points descending, defaults last
-      toShuffle.sort((a, b) => {
-        const defA = comp.defaults.includes(a) ? 1 : 0;
-        const defB = comp.defaults.includes(b) ? 1 : 0;
-        if (defA !== defB) return defA - defB;
-        return (comp.ladderStats[b]?.points || 0) - (comp.ladderStats[a]?.points || 0);
-      });
-
-      comp.teams = [...toShuffle, ...untouched];
-      persistState(comp);
-      renderAll();
-      showToast('Ladder shuffled based on submitted points and defaults.', 'success');
-    }
-
-    function recalculateNextRound(comp) {
-      if (comp.format === 'ladder') return;
-      const active = comp.teams.filter(t => t !== 'Rest' && !comp.defaults.includes(t));
-      if (active.length % 2 === 1) active.push('Rest');
-
-      // Rank active teams by total points proximity
-      const totals = {};
-      active.forEach(t => { totals[t] = 0; });
-      Object.entries(comp.scores).forEach(([key, pts]) => {
-        const [, team] = key.split('|');
-        if (totals[team] !== undefined) totals[team] += Number(pts || 0);
-      });
-      const sorted = [...active].sort((a, b) => {
-        if (a === 'Rest') return 1;
-        if (b === 'Rest') return -1;
-        return (totals[b] || 0) - (totals[a] || 0);
-      });
-
-      const pairs = [];
-      for (let i = 0; i < sorted.length; i += 2) {
-        pairs.push({
-          id: `auto-${Date.now()}-${i}`,
-          a: sorted[i],
-          b: sorted[i + 1] || 'Rest',
-          scoreA: null,
-          scoreB: null,
-          winner: sorted[i + 1] === 'Rest' ? sorted[i] : null
-        });
-      }
-
-      if (comp.format === 'single' || comp.format === 'pool') {
-        const currentRound = comp.bracketRounds[0] || pairs;
-        const allDone = currentRound.length > 0 && currentRound.every(m => m.winner || m.a === 'Rest' || m.b === 'Rest');
-        if (!comp.bracketRounds.length) {
-          comp.bracketRounds = [pairs];
-        } else if (allDone && comp.bracketRounds.length === 1 && currentRound.length > 1) {
-          const winners = currentRound.map(m => m.winner || m.a).filter(t => !comp.defaults.includes(t));
-          if (winners.length % 2 === 1) winners.push('Rest');
-          const nextPairs = [];
-          for (let i = 0; i < winners.length; i += 2) {
-            nextPairs.push({
-              id: `next-${i}`,
-              a: winners[i],
-              b: winners[i + 1] || 'Rest',
-              scoreA: null,
-              scoreB: null,
-              winner: null
-            });
-          }
-          comp.bracketRounds.push(nextPairs);
-        }
-      }
-    }
-
-    function togglePoolOptions() {
-      const fmt = document.getElementById('newCompFormat').value;
-      document.getElementById('poolFinalsOption').classList.toggle('hidden', fmt !== 'pool');
-    }
-
-    function handleCreateCompetition(e) {
-      e.preventDefault();
-      const name = document.getElementById('newCompName').value.trim();
-      const format = document.getElementById('newCompFormat').value;
-      const finalsMode = document.getElementById('newCompFinalsMode').value;
-      const roundsCount = Math.max(2, Number(document.getElementById('newCompRounds').value || 4));
-      let teams = document.getElementById('newCompTeams').value
-        .split(/[\n,]+/)
-        .map(s => s.trim())
-        .filter(Boolean);
-
-      if (format === 'pool' && teams.length < 8) {
-        showToast('Pool Play requires at least 8 teams.', 'error');
-        return;
-      }
-      if (teams.length % 2 === 1) {
-        teams.push('Rest');
-      }
-
-      const ladderStats = {};
-      if (format === 'ladder') {
-        teams.filter(t => t !== 'Rest').forEach(t => {
-          ladderStats[t] = { wins: 0, draws: 0, losses: 0, points: 0, shuffled: false };
-        });
-      }
-
-      const initialPairs = [];
-      for (let i = 0; i < teams.length; i += 2) {
-        initialPairs.push({
-          id: `init-${i}`,
-          a: teams[i],
-          b: teams[i + 1] || 'Rest',
-          scoreA: null,
-          scoreB: null,
-          winner: teams[i + 1] === 'Rest' ? teams[i] : null
-        });
-      }
-
-      const comp = {
-        id: `comp-${Date.now()}`,
-        name,
-        format,
-        finalsMode,
-        roundsCount,
-        teams,
-        defaults: [],
-        scores: {},
-        submittedLocks: {},
-        ladderStats,
-        bracketRounds: format === 'ladder' ? [] : [initialPairs]
-      };
-
-      state.competitions.push(comp);
-      state.activeCompetitionId = comp.id;
-      persistState(comp);
-      renderAll();
-      document.getElementById('createCompForm').reset();
-      showToast(`Created "${name}".`, 'success');
-    }
-
-    function deleteSelectedCompetition() {
-      const comp = getActiveCompetition();
-      if (!comp) return;
-      showConfirmModal(
-        'Delete Competition?',
-        `Are you sure you want to permanently delete "${comp.name}"?`,
-        [
-          { label: 'Cancel', className: 'rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold' },
-          {
-            label: 'Delete',
-            className: 'rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white',
-            onClick: () => {
-              state.competitions = state.competitions.filter(c => c.id !== comp.id);
-              state.activeCompetitionId = state.competitions[0]?.id || '';
-              persistState();
-              renderAll();
-              showToast('Competition deleted.', 'info');
-            }
-          }
-        ]
+      if (!el) return;
+      el.textContent = label;
+      el.className = 'rounded-full px-3 py-1 ' + (
+        label.startsWith('Synced') ? 'bg-emerald-100 text-emerald-900' :
+        label === 'Syncing' ? 'bg-amber-100 text-amber-900' :
+        label === 'Error' ? 'bg-red-100 text-red-900' :
+        'bg-slate-200 text-slate-700'
       );
     }
 
@@ -908,8 +756,13 @@ function doPost(e) {
       const container = document.getElementById('viewContainer');
       const controls = document.getElementById('bracketControls');
       if (!comp) {
-        document.getElementById('compTitle').textContent = 'No Active Competitions';
-        document.getElementById('compMeta').textContent = 'Switch to Admin mode to create a competition.';
+        const hasUrl = Boolean(getConfiguredScriptUrl());
+        document.getElementById('compTitle').textContent = hasUrl
+          ? 'Sheet empty — create a competition in Admin'
+          : 'No Active Competitions';
+        document.getElementById('compMeta').textContent = hasUrl
+          ? 'Connected to Google Sheet, but no competitions exist yet.'
+          : 'Switch to Admin mode to create a competition.';
         container.innerHTML = '';
         controls.classList.add('hidden');
         return;
@@ -1036,7 +889,6 @@ function doPost(e) {
     }
 
     function renderBracketDiagram(comp, container) {
-      // Only show calculated rounds where prior round is complete; never peek ahead
       const rounds = comp.bracketRounds || [];
       if (!rounds.length) {
         container.innerHTML = `<p class="py-8 text-center text-sm text-slate-500">No bracket matches generated for this format.</p>`;
@@ -1172,6 +1024,374 @@ function doPost(e) {
       }[s]));
     }
 
+    function getActiveCompetition() {
+      return state.competitions.find(c => c.id === state.activeCompetitionId) || state.competitions[0] || null;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const tone = type === 'error'
+        ? 'border-red-500 bg-red-950 text-red-100'
+        : type === 'success'
+          ? 'border-emerald-400 bg-emerald-950 text-emerald-100'
+          : 'border-piGold bg-piMaroonDark text-amber-100';
+      toast.className = `pointer-events-auto rounded-xl border-2 px-4 py-3 text-xs font-bold shadow-xl ${tone}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3600);
+    }
+
+    function applyThemeByMode() {
+      const mode = state.mode || 'observer';
+      document.body.classList.remove('mode-observer', 'mode-referee', 'mode-admin');
+      document.body.classList.add(`mode-${mode}`);
+
+      const badge = document.getElementById('modeBadge');
+      const desc = document.getElementById('modeDescription');
+      const refPanel = document.getElementById('refereePanel');
+      const adminPanel = document.getElementById('adminPanel');
+      const lockBtn = document.getElementById('btnLockIndicator');
+      const refLockBadge = document.getElementById('refLockBadge');
+
+      if (mode === 'referee') {
+        badge.textContent = 'Referee Mode';
+        desc.textContent = 'Blind scoring active — current team points are hidden.';
+        refPanel?.classList.remove('hidden');
+        adminPanel?.classList.add('hidden');
+      } else if (mode === 'admin') {
+        badge.textContent = 'Admin Mode';
+        desc.textContent = 'Full control — manage competitions, passwords, Apps Script URL, and locks.';
+        refPanel?.classList.add('hidden');
+        adminPanel?.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Display Mode';
+        desc.textContent = 'Viewing active competitions in read-only observer mode.';
+        refPanel?.classList.add('hidden');
+        adminPanel?.classList.add('hidden');
+      }
+
+      const locked = Boolean(state.settings?.lockRefereeEdits);
+      if (lockBtn) {
+        lockBtn.classList.toggle('hidden', !locked);
+        lockBtn.textContent = 'Referee Lock ON';
+      }
+      refLockBadge?.classList.toggle('hidden', !locked);
+
+      const urlInput = document.getElementById('appsScriptUrl');
+      const refPassInput = document.getElementById('refPassInput');
+      const adminPassInput = document.getElementById('adminPassInput');
+      const lockCheckbox = document.getElementById('lockRefereeEdits');
+      if (urlInput) urlInput.value = getConfiguredScriptUrl();
+      if (refPassInput) refPassInput.value = state.settings?.refereePasscode || '1212';
+      if (adminPassInput) adminPassInput.value = state.settings?.adminPasscode || '8989';
+      if (lockCheckbox) lockCheckbox.checked = locked;
+    }
+
+    function requestMode(mode) {
+      if (mode === 'observer') {
+        state.mode = 'observer';
+        saveLocalState();
+        renderAll();
+        return;
+      }
+      pendingMode = mode;
+      const title = document.getElementById('passcodeTitle');
+      const subtitle = document.getElementById('passcodeSubtitle');
+      const input = document.getElementById('passcodeInput');
+      const modal = document.getElementById('passcodeModal');
+      if (title) title.textContent = mode === 'admin' ? 'Admin Passcode' : 'Referee Passcode';
+      if (subtitle) subtitle.textContent = `Enter the ${mode} passcode to switch modes.`;
+      if (input) input.value = '';
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      input?.focus();
+    }
+
+    function closePasscodeModal() {
+      pendingMode = null;
+      const modal = document.getElementById('passcodeModal');
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+    }
+
+    function verifyPasscode(event) {
+      event.preventDefault();
+      const input = document.getElementById('passcodeInput');
+      const code = (input?.value || '').trim();
+      const expected = pendingMode === 'admin'
+        ? (state.settings?.adminPasscode || '8989')
+        : (state.settings?.refereePasscode || '1212');
+
+      if (code === expected) {
+        state.mode = pendingMode;
+        closePasscodeModal();
+        saveLocalState();
+        renderAll();
+        showToast(`Switched to ${state.mode} mode.`, 'success');
+      } else {
+        showToast('Incorrect passcode.', 'error');
+      }
+    }
+
+    function openConfirmModal(title, message, buttons = []) {
+      const modal = document.getElementById('confirmModal');
+      const titleEl = document.getElementById('confirmTitle');
+      const msgEl = document.getElementById('confirmMessage');
+      const actionsEl = document.getElementById('confirmActions');
+      if (!modal || !titleEl || !msgEl || !actionsEl) return;
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      actionsEl.innerHTML = '';
+
+      buttons.forEach(btn => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = btn.className || 'rounded-xl bg-piMaroon px-4 py-2 text-xs font-bold text-piGold';
+        el.textContent = btn.label;
+        el.onclick = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          if (typeof btn.onClick === 'function') btn.onClick();
+        };
+        actionsEl.appendChild(el);
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectCompetition(id) {
+      state.activeCompetitionId = id;
+      resetZoom();
+      persistState();
+      renderAll();
+    }
+
+    function setViewTab(tab) {
+      state.activeTab = tab;
+      resetZoom();
+      saveLocalState();
+      updateTabStyles();
+      renderVisualization();
+    }
+
+    function updateTabStyles() {
+      const tabs = {
+        crosstable: document.getElementById('tabCrossTable'),
+        pooldraw: document.getElementById('tabPoolDraw'),
+        bracket: document.getElementById('tabBracket')
+      };
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (!el) return;
+        const active = state.activeTab === key;
+        el.className = active
+          ? 'view-tab rounded-xl border border-piMaroon bg-piMaroon px-4 py-2.5 text-sm font-bold text-piGold transition'
+          : 'view-tab rounded-xl border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-200';
+      });
+    }
+
+    function togglePoolOptions() {
+      const format = document.getElementById('newCompFormat')?.value;
+      const poolOpt = document.getElementById('poolFinalsOption');
+      poolOpt?.classList.toggle('hidden', format !== 'pool');
+    }
+
+    function populateSelectors() {
+      const select = document.getElementById('competitionSelect');
+      if (select) {
+        if (!state.competitions.length) {
+          select.innerHTML = '<option value="">No competitions available</option>';
+        } else {
+          select.innerHTML = state.competitions.map(c =>
+            `<option value="${escapeHtml(c.id)}" ${c.id === state.activeCompetitionId ? 'selected' : ''}>${escapeHtml(c.name)} (${c.format.toUpperCase()})</option>`
+          ).join('');
+        }
+      }
+
+      const comp = getActiveCompetition();
+      const roundSel = document.getElementById('scoreRound');
+      const teamSel = document.getElementById('scoreTeam');
+      const oppSel = document.getElementById('scoreOpponent');
+      const shuffleBar = document.getElementById('ladderShuffleBar');
+
+      if (!comp || !roundSel || !teamSel || !oppSel) return;
+
+      const roundsCount = Math.max(1, Number(comp.roundsCount) || 4);
+      roundSel.innerHTML = Array.from({ length: roundsCount }, (_, i) =>
+        `<option value="${i + 1}">Round ${i + 1}</option>`
+      ).join('');
+
+      const activeTeams = comp.teams.filter(t => t !== 'Rest');
+      teamSel.innerHTML = activeTeams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      oppSel.innerHTML = '<option value="">None</option>' + activeTeams.map(t =>
+        `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`
+      ).join('');
+
+      shuffleBar?.classList.toggle('hidden', comp.format !== 'ladder');
+      shuffleBar?.classList.toggle('flex', comp.format === 'ladder');
+    }
+
+    function handleCreateCompetition(event) {
+      event.preventDefault();
+      const name = document.getElementById('newCompName').value.trim();
+      const format = document.getElementById('newCompFormat').value;
+      const finalsMode = document.getElementById('newCompFinalsMode').value;
+      const roundsCount = Math.max(1, Number(document.getElementById('newCompRounds').value) || 4);
+      const rawTeams = document.getElementById('newCompTeams').value
+        .split(/[\n,]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      if (!name || rawTeams.length < 2) {
+        showToast('Enter a competition name and at least 2 teams.', 'error');
+        return;
+      }
+      if (format === 'pool' && rawTeams.length < 8) {
+        showToast('Pool Play requires 8 or more teams.', 'error');
+        return;
+      }
+
+      const teams = [...rawTeams];
+      if (teams.length % 2 === 1) teams.push('Rest');
+
+      const ladderStats = {};
+      if (format === 'ladder') {
+        teams.filter(t => t !== 'Rest').forEach(t => {
+          ladderStats[t] = { wins: 0, draws: 0, losses: 0, points: 0, shuffled: false };
+        });
+      }
+
+      const newComp = {
+        id: 'comp-' + Date.now(),
+        name,
+        format,
+        finalsMode,
+        roundsCount,
+        teams,
+        defaults: [],
+        scores: {},
+        submittedLocks: {},
+        ladderStats,
+        bracketRounds: []
+      };
+
+      state.competitions.push(newComp);
+      state.activeCompetitionId = newComp.id;
+      document.getElementById('createCompForm').reset();
+      togglePoolOptions();
+      persistState(newComp);
+      renderAll();
+      showToast(`Created "${name}".`, 'success');
+    }
+
+    function deleteSelectedCompetition() {
+      const comp = getActiveCompetition();
+      if (!comp) return;
+      openConfirmModal(
+        'Delete Competition',
+        `Are you sure you want to delete "${comp.name}"? This cannot be undone.`,
+        [
+          {
+            label: 'Cancel',
+            className: 'rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700'
+          },
+          {
+            label: 'Delete',
+            className: 'rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white',
+            onClick: () => {
+              state.competitions = state.competitions.filter(c => c.id !== comp.id);
+              state.activeCompetitionId = state.competitions[0]?.id || '';
+              persistState();
+              renderAll();
+              showToast(`Deleted "${comp.name}".`, 'info');
+            }
+          }
+        ]
+      );
+    }
+
+    function handleScoreSubmit(event) {
+      event.preventDefault();
+      const comp = getActiveCompetition();
+      if (!comp) return;
+
+      const round = document.getElementById('scoreRound').value;
+      const team = document.getElementById('scoreTeam').value;
+      const opponent = document.getElementById('scoreOpponent').value;
+      const points = Number(document.getElementById('scorePoints').value || 0);
+      const isDefault = document.getElementById('scoreDefault').checked;
+
+      const lockKey = `${round}|${team}`;
+      if (state.mode === 'referee' && state.settings?.lockRefereeEdits && comp.submittedLocks?.[lockKey]) {
+        showToast('Points for this round/team are locked. Ask an Admin to update.', 'error');
+        return;
+      }
+
+      comp.submittedLocks = comp.submittedLocks || {};
+      comp.submittedLocks[lockKey] = true;
+
+      if (opponent) {
+        comp.scores[`${round}|${team}|${opponent}`] = isDefault ? 'D' : points;
+      } else {
+        comp.scores[`${round}|${team}|_self`] = isDefault ? 'D' : points;
+      }
+
+      if (comp.format === 'ladder') {
+        comp.ladderStats = comp.ladderStats || {};
+        const st = comp.ladderStats[team] || { wins: 0, draws: 0, losses: 0, points: 0, shuffled: false };
+        if (!isDefault) {
+          st.points += points;
+          if (points >= 3) st.wins += 1;
+          else if (points === 1) st.draws += 1;
+          else st.losses += 1;
+        } else {
+          st.losses += 1;
+        }
+        st.shuffled = true;
+        comp.ladderStats[team] = st;
+      }
+
+      let defaultedNow = false;
+      if (isDefault && !comp.defaults.includes(team)) {
+        comp.defaults.push(team);
+        defaultedNow = true;
+      }
+
+      document.getElementById('scorePoints').value = '';
+      document.getElementById('scoreDefault').checked = false;
+
+      persistState(comp);
+      renderAll();
+
+      if (defaultedNow) {
+        openConfirmModal(
+          'Team Defaulted (D)',
+          `${team} has been marked as defaulted/disqualified and removed from future rounds.`,
+          [{ label: 'OK', className: 'rounded-xl bg-piMaroon px-4 py-2 text-xs font-bold text-piGold' }]
+        );
+      } else {
+        showToast(`Saved ${team} for Round ${round}.`, 'success');
+      }
+    }
+
+    function shuffleLadder() {
+      const comp = getActiveCompetition();
+      if (!comp || comp.format !== 'ladder') return;
+      const eligible = comp.teams.filter(t => t !== 'Rest' && (comp.defaults.includes(t) || comp.ladderStats?.[t]?.shuffled));
+      const others = comp.teams.filter(t => !eligible.includes(t));
+      for (let i = eligible.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [eligible[i], eligible[j]] = [eligible[j], eligible[i]];
+      }
+      comp.teams = [...eligible, ...others];
+      persistState(comp);
+      renderAll();
+      showToast('Shuffled teams with submitted points or defaults.', 'success');
+    }
+
     function renderAll() {
       applyThemeByMode();
       populateSelectors();
@@ -1181,6 +1401,9 @@ function doPost(e) {
     }
 
     renderAll();
+    if (getConfiguredScriptUrl()) {
+      fetchRemoteState({ silent: true });
+    }
   </script>
 </body>
 </html>
